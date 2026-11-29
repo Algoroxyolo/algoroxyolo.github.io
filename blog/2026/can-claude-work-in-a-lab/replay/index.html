@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bench replay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+  body{background:var(--bg)}
+  .runs{padding:0}
+  .runs .wrap{max-width:none;padding:0}
+  .explorer{margin-top:0}
+  .rl-btn .m{display:none}
+</style>
+</head>
+<body>
+<section class="runs" id="runs">
+  <div class="wrap">
+    <div class="explorer" id="explorer">
+      <aside class="run-list" id="runList" aria-label="Runs"></aside>
+      <div class="run-main" id="runMain"><p class="loading">Loading the recorded run…</p></div>
+    </div>
+  </div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>

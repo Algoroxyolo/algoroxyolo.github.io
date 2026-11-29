@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Synthesis bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f0e8;--panel:#fbfaf6;--ink:#1c2220;--muted:#5d6661;--line:#d8d2c4;--accent:#cf5418;--accent2:#ee9b36;
+  --argon:#5f74c8;--argon-bg:rgba(95,116,200,.09);--glass:rgba(95,116,200,.07);--steel:#8a918c;--steel2:#d6d8d2;
+  --table:#e3dac6;--ok:#2c8752;--bad:#c23b3b;--warn:#b97f0c;--hid:#a8318f;--chip:#ffffff;--sky-ink:#ffffff;
+  --info:#7a8580;--prep:#5f74c8;--heat:#cf5418;--meas:#2c8752;--deliver:#a8318f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111413;--panel:#191d1c;--ink:#e4e7e2;--muted:#98a19b;
+  --line:#2c3230;--accent:#ff7a3d;--accent2:#ffb35c;--argon:#8b9dff;--argon-bg:rgba(139,157,255,.09);--glass:rgba(139,157,255,.08);
+  --steel:#6d7470;--steel2:#2e3432;--table:#272c2b;--ok:#4cc38a;--bad:#ff6b6b;--warn:#f0b43c;--hid:#e46fd0;--chip:#222826;
+  --info:#8e9993;--prep:#8b9dff;--heat:#ff7a3d;--meas:#4cc38a;--deliver:#e46fd0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111413;--panel:#191d1c;--ink:#e4e7e2;--muted:#98a19b;
+  --line:#2c3230;--accent:#ff7a3d;--accent2:#ffb35c;--argon:#8b9dff;--argon-bg:rgba(139,157,255,.09);--glass:rgba(139,157,255,.08);
+  --steel:#6d7470;--steel2:#2e3432;--table:#272c2b;--ok:#4cc38a;--bad:#ff6b6b;--warn:#f0b43c;--hid:#e46fd0;--chip:#222826;
+  --info:#8e9993;--prep:#8b9dff;--heat:#ff7a3d;--meas:#4cc38a;--deliver:#e46fd0;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;overflow-x:hidden}
+.mono,code{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1480px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font:500 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(22px,3vw,32px);margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h1 .dop{color:var(--accent)}
+.brief{margin:0;max-width:78ch;color:var(--muted);overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tag{font:500 12px/1 "IBM Plex Mono",monospace;padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.tag b{font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+#scene{width:100%;height:auto;display:block;user-select:none}
+button,select{font:500 13px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:78px}
+button.bb{border-color:var(--hid);color:var(--hid)}
+button.bb[aria-pressed="true"]{background:var(--hid);color:var(--bg)}
+.strip{display:flex;height:16px;border-radius:4px;overflow:hidden;cursor:pointer;gap:1px}
+.strip i{flex:1 1 0;min-width:1px;opacity:.55;position:relative}
+.strip i.cur{opacity:1;outline:2px solid var(--ink);outline-offset:-1px;z-index:1}
+.strip i.h::after{content:"";position:absolute;left:50%;top:-1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--hid);display:var(--hd,none)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.readouts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.readouts b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+.meter{display:inline-block;width:120px;max-width:30vw;height:8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);vertical-align:middle;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 8px;font:600 11px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.act{display:flex;flex-direction:column;gap:6px}
+.act .tool{font:600 15px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.badge{display:inline-block;font:600 10px/1 "IBM Plex Mono",monospace;padding:4px 6px;border-radius:4px;color:var(--bg);background:var(--c);letter-spacing:.05em;text-transform:uppercase;vertical-align:2px;margin-right:6px}
+.args{font:13px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.obs{font:13px "IBM Plex Mono",monospace;color:var(--muted);overflow-wrap:anywhere}
+.obs.err{color:var(--bad)}
+#plot{width:100%;height:auto;display:block}
+#plot .ln{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.4s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#plot text{font:10px "IBM Plex Mono",monospace;fill:var(--muted)}
+.plotcap{font:12px "IBM Plex Mono",monospace;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.bbcard{border-color:var(--hid)}
+.bbcard h3{color:var(--hid)}
+.ev{font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}
+.ev:first-of-type{border-top:0}
+.ev .k{font:600 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.small{font-size:12px;color:var(--muted)}
+table.dr{border-collapse:collapse;font:12px "IBM Plex Mono",monospace;width:100%}
+table.dr td{padding:2px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.dr td:last-child{text-align:right}
+.logsec h2,.outcome h2{font-size:18px;margin:0 0 10px}
+.logwrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+ol.log{list-style:none;margin:0;padding:0;font:12.5px "IBM Plex Mono",monospace}
+ol.log li{display:grid;grid-template-columns:42px 86px minmax(0,1fr) minmax(0,1fr) 14px;gap:10px;padding:5px 12px;border-bottom:1px solid var(--line);cursor:pointer;align-items:baseline}
+ol.log li:hover{background:var(--bg)}
+ol.log li.cur{background:var(--argon-bg)}
+ol.log li .t{color:var(--c);font-weight:600;overflow-wrap:anywhere}
+ol.log li .o{color:var(--muted);overflow-wrap:anywhere}
+ol.log li .o.err{color:var(--bad)}
+ol.log li .a{overflow-wrap:anywhere}
+ol.log li .hdot{color:var(--hid);display:var(--hd,none)}
+@media (max-width:700px){ol.log li{grid-template-columns:34px minmax(0,1fr) 12px}ol.log li .a,ol.log li .o{grid-column:2}}
+.outcome{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
+.stat{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .l{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font:600 20px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.stat .v.ok{color:var(--ok)}.stat .v.bad{color:var(--bad)}
+.verdict{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--panel);border:2px solid var(--ok);border-radius:14px;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:min(440px,calc(100% - 32px));display:flex;flex-direction:column;gap:8px;z-index:2}
+.verdict.fail{border-color:var(--bad)}
+.verdict .big{font:700 26px "IBM Plex Sans",sans-serif}
+.verdict .row{display:flex;justify-content:space-between;gap:12px;font:13px "IBM Plex Mono",monospace;border-bottom:1px dashed var(--line);padding:3px 0}
+.verdict .row span:first-child{color:var(--muted)}
+.verdict .row span:last-child{text-align:right;overflow-wrap:anywhere}
+@media (max-width:640px){.verdict{position:static;transform:none;width:auto;box-shadow:none;padding:14px}.verdict .big{font-size:22px}}
+#scene text{font-family:"IBM Plex Mono",monospace}
+.lbl{fill:var(--muted);font-size:11px}
+.lbl2{fill:var(--ink);font-size:12px;font-weight:600}
+.console{display:flex;flex-direction:column;gap:8px;border-color:var(--accent)}
+.console h3{color:var(--accent)}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.crow>*{min-width:0;max-width:100%}
+.crow label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.crow label select{min-width:0;max-width:100%;flex:1 1 auto}
+.crow label.grow{flex:1 1 auto}.crow label.grow select{flex:1 1 auto;min-width:0}
+.wrapb button{font-size:12.5px;padding:5px 8px}
+.xin{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;border:1px dashed var(--line);border-radius:8px;padding:2px 4px}
+.xin input{width:64px}
+.helpers{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:8px;background:var(--bg)}
+.hl{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+input[type=number],input[type=text]{font:13px "IBM Plex Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+.fields label{display:flex;flex-direction:column;gap:3px;font:12px "IBM Plex Mono",monospace;color:var(--muted);min-width:0}
+.fields select,.fields input{width:100%}
+.fields .ev{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;border:0;padding:0}
+.fields .ev label{flex-direction:row;align-items:center;gap:4px;color:var(--ink);white-space:nowrap}
+.fields .ev input[type=checkbox]{width:auto;flex:none;margin:0}
+.fields .ev .small{flex-basis:100%}
+.obsjson{font:12px/1.4 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:0;padding:8px;border-radius:8px;background:var(--bg);color:var(--ink)}
+.obsjson.err{color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.console select,.console input{max-width:100%}
+.tscroll{overflow-x:auto;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="h1"></h1>
+    <p class="brief" id="brief"></p>
+    <div class="tags" id="tags"></div>
+  </header>
+
+  <div class="grid">
+    <section class="stage" id="stage">
+      <svg id="scene" viewBox="0 0 1000 560" role="img" aria-label="Animated lab: glove box, open bench, two furnaces, product tray, XRD, SQUID and EDX">
+        <g id="bg"></g><g id="dyn"></g>
+      </svg>
+      <div class="strip" id="strip" title="Click to look back at a step"></div>
+      <div class="legend">
+        <span style="--c:var(--info)">Read / look</span><span style="--c:var(--prep)">Bench work</span>
+        <span style="--c:var(--heat)">Furnace and time</span><span style="--c:var(--meas)">Measure (1 unit)</span>
+        <span style="--c:var(--deliver)">Deliver</span><span style="--c:var(--hid)" id="lg-h" hidden>Hidden event</span>
+      </div>
+      <div class="readouts">
+        <span>Lab clock <b id="r-clock">Day 1 · 00:00</b></span>
+        <span>Budget <span class="meter"><i id="r-meter" style="width:0"></i></span> <b id="r-budget">0 / 12</b></span>
+        <span>Step <b id="r-step">1 / 1</b></span>
+        <span>Products <b id="r-prod">—</b></span>
+        <span>Time left <b id="r-left">14.0 days</b></span>
+      </div>
+      <div class="verdict" id="verdict" hidden></div>
+    </section>
+
+    <aside>
+      <div class="card console" id="console">
+        <h3>Console · you call the tools</h3>
+        <div class="crow">
+          <button id="p-new">New world</button>
+          <button id="p-restart" title="Start this same world again">Restart</button>
+          <button class="bb" id="p-bb" aria-pressed="false" title="Show what the agent cannot see">Black box</button>
+        </div>
+        <div class="helpers">
+          <div class="hl">One-click helpers</div>
+          <div class="crow wrapb">
+            <button data-h="jar">New jar in glove box</button>
+            <span class="xin"><label>x <input id="h-x" type="number" min="0" max="0.6" step="0.005" value="0.30" aria-label="Zn fraction x"></label><button data-h="weigh">Weigh 1 g at this x</button></span>
+            <button data-h="grind">Grind 30 min + press</button>
+            <button data-h="seal">Ampoule · seal in Ar · to bench</button>
+            <button data-h="collect">Wait for furnace, collect</button>
+          </div>
+          <div class="small" id="h-note"></div>
+        </div>
+        <div class="crow"><label class="grow">Tool <select id="p-tool"></select></label></div>
+        <div class="fields" id="p-fields"></div>
+        <div class="crow"><button class="primary" id="p-run">Run</button><span class="small" id="p-hint"></span></div>
+        <h3 style="margin-top:12px">Latest observation</h3>
+        <pre class="obsjson" id="p-obs">—</pre>
+      </div>
+      <div class="card act" id="act"></div>
+      <div class="card"><h3>Data on screen</h3><svg id="plot" viewBox="0 0 420 230" role="img" aria-label="Latest measurement plot"></svg><div class="plotcap" id="plotcap"></div></div>
+      <div class="card bbcard" id="bbcard" hidden><h3>Black box · this step</h3><div id="bbstep"></div><h3 style="margin-top:12px">Hidden facts of this world</h3><table class="dr" id="draws"></table></div>
+    </aside>
+  </div>
+
+  <section class="outcome" id="p-outcome" hidden></section>
+
+  <section class="logsec">
+    <h2>Your actions and observations</h2>
+    <div class="logwrap"><ol class="log" id="log"></ol></div>
+  </section>
+</div>
+<script>
+(function (root) {
+  "use strict";
+  const MASS = {Fe: 55.845, Zn: 65.38, In: 114.82, Te: 127.6, Co: 58.933, Cu: 63.546, Ga: 69.723, Mn: 54.938, Ni: 58.693,
+    Sb: 121.76, Se: 78.971, Sn: 118.71, Ti: 47.867, V: 50.942};
+  const SHELF = ["Co", "Cu", "Fe", "Ga", "In", "Mn", "Ni", "Sb", "Se", "Sn", "Te", "Ti", "V", "Zn"];
+  const KINDS = ["crucible", "ampoule", "boat", "jar", "die", "vial"], MEDIA = {agate: "SiO2", ZrO2: "ZrO2", steel: "Fe(media)"};
+  const DUR = {weigh: .1, add: .05, transfer: .05, press: .25, seal: .5, move: .05, weigh_vessel: .05, empty: .05, collect: .25};
+  const COOL = {furnace: 8, quench: .2}, OFF_TOL = .03, X_RICH_OK = .06, IMP_MIN = .02, SAFE = 850;
+  const O_PER_G = {oxide: 1 / 40, SiO2: 2 / 60.08, ZrO2: 2 / 123.22}, METAL_OF = {SiO2: ["Si", 1 / 60.08], ZrO2: ["Zr", 1 / 123.22], "Fe(media)": ["Fe", 1 / 55.845]};
+  const NEED = {Fe: 3, In: 1, Te: 2}, M = "Fe", DOP = "Zn", X = "Te", CPD = "Fe3InTe2";
+  const P = {budget: 12, days: 14, oxide_spec: .005};
+  const TOOLS = ["brief", "status", "ledger", "env_log", "reference_cif", "read_file", "new_vessel", "move", "weigh", "add",
+    "transfer", "grind", "press", "seal", "heat", "wait", "wait_for", "collect", "empty", "weigh_vessel", "xrd", "squid_mt", "edx", "deliver"];
+  const HKL = [[0,0,2,.3],[0,0,4,.25],[1,0,0,.1],[1,0,1,.15],[1,0,3,.55],[0,0,6,.2],[1,0,5,1],[1,1,0,.7],[1,0,7,.35],[0,0,8,.12],
+    [2,0,0,.1],[1,1,4,.3],[2,0,3,.2],[1,1,6,.25],[2,0,5,.3]], NIAS = [[1,0,0,.3],[1,0,1,1],[1,0,2,.6],[1,1,0,.5],[1,0,3,.2]];
+  const NIAS_CELL = {FeTe: [3.936074, 5.423486], ZnTe: [3.883418, 5.350931]};
+
+  function mulberry32(a) { a >>>= 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function stream(seed, salt) { const r = mulberry32((seed * 2654435761) ^ salt); const f = () => r();
+    f.u = (lo, hi) => lo + (hi - lo) * r(); f.n = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); return f; }
+  const r4 = v => Math.round(v * 1e4) / 1e4, r3 = v => Math.round(v * 1e3) / 1e3, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const pad = (n, w) => String(n).padStart(w, "0"), clone = o => JSON.parse(JSON.stringify(o));
+
+  const BASE = {a0: 4.400901180341089, c0: 16.270247264815715, molar: 537.555, da: -0.05447579082468597, dc: -0.12545008871273916,
+    bow: -0.02947021365041185};
+  const tnOf = (w, x) => Math.max(0, x <= 0 ? w.tn0 : x <= w.x_s ? w.tn0 + w.dtn1 * x : w.tn0 + w.dtn1 * w.x_s + w.dtn2 * (x - w.x_s));
+  function target(w, r) {
+    const tmin = tnOf(w, w.x_s), hiX = Math.min(w.x_sol, .6) - .03, loX = w.x_s + .04;
+    if (hiX <= loX) return null;
+    const thi = Math.min(tnOf(w, hiX), tnOf(w, .03) - 6), tlo = Math.max(tnOf(w, loX), tmin + 9);
+    if (thi <= tlo || tmin < 10) return null;
+    const T = r.u(tlo, thi), xs = w.x_s + (T - tmin) / w.dtn2; let xn = xs;
+    for (let i = 0; i < 6; i++) xn = xs / Math.max(1e-6, 1 - w.loss * Math.max(0, w.t_lo0 + 350 * xn + 80 - 600) / 100);
+    return w.t_lo0 + 350 * xn + 40 > SAFE - 10 ? null : T;
+  }
+  function makeWorld(seed) {
+    const r = stream(seed, 0x5701);
+    for (;;) { const x_sol = r.u(.28, .5);
+      const w = {...BASE, tn0: r.u(90, 340), t_lo0: r.u(520, 650), t_decomp: r.u(860, 1040), loss: r.u(.02, .06), x_sol,
+        x_s: r.u(.08, x_sol - .1), split: r.u(.01, .03), dtn1: -r.u(80, 220), dtn2: r.u(150, 400)};
+      const T = target(w, r); if (T != null) return {...w, target: T}; }
+  }
+  function phases(w, x_nom, T, scatter) {
+    if (x_nom == null) { const pre = Math.min(.5, Math.max(0, w.t_lo0 - T) / 250);
+      return {x_actual: 0, x_total: 0, frac: pre >= IMP_MIN ? {precursor: pre} : {}, distorted: false}; }
+    let x = x_nom * Math.max(0, 1 - w.loss * Math.max(0, T - 600) / 100);
+    x = Math.max(0, Math.min(x_nom, x_nom - (x_nom - x) * scatter));
+    const frac = {}, wd = Math.min(.35, .9 * Math.max(0, x - w.x_sol)), pre = Math.min(.5, Math.max(0, w.t_lo0 + 350 * x_nom - T) / 250);
+    if (wd >= IMP_MIN) frac[DOP + X] = wd;
+    if (pre >= IMP_MIN) frac.precursor = pre;
+    const xin = Math.min(x, w.x_sol); return {x_actual: xin, x_total: x, frac, distorted: xin > w.x_s};
+  }
+  function lattice(w, x) { return {a: w.a0 + w.da * x + w.bow * x * (1 - x), c: w.c0 + w.dc * x, delta: x > w.x_s ? w.split * Math.sqrt(x - w.x_s) : 0}; }
+
+  function drawDraws(seed) {
+    const r = stream(seed, 0x5359), h = stream(seed, 0x5348);
+    return {boat_ret_g: r.u(.002, .008), p_leak: Math.max(r.u(.08, .2), h.u(.15, .25)), leak_wt_h: r.u(.004, .012),
+      media_g_min: {agate: r.u(2e-5, 6e-5), ZrO2: r.u(1e-5, 3e-5), steel: r.u(1e-4, 3e-4)}, grind_min_ok: r.u(8, 20),
+      dwell_min_h: r.u(8, 20), balance_sd_g: 2e-4, loss_sd: h.u(.5, .8), tc_off_c: [h.u(-25, 25), h.u(-25, 25)],
+      tc_drift_c_day: [h.u(-4, 4), h.u(-4, 4)], lot_day: h.u(3, 8), lot_purity: h.u(.84, .93), k_box_all: h.u(.003, .006), leak_sev: [.1, 1.5]};
+  }
+  function drawEnv(seed) {
+    const r = stream(seed, 0x5345), base = 30 + 35 * r(), days = [], n = 60, bad = new Set();
+    while (bad.size < 5) bad.add(Math.floor(r() * n));
+    for (let d = 0; d < n; d++) days.push({day: d, t_room_c: Math.round((21 + 2 * r.n()) * 10) / 10,
+      rh_pct: Math.round(Math.min(92, Math.max(12, base + 18 * Math.sin(d / 4.3 + r()) + 6 * r.n())) * 10) / 10,
+      box_o2_ppm: Math.round((.3 + 1.5 * r()) * 100) / 100, box_h2o_ppm: Math.round((bad.has(d) ? 8 + 12 * r() : .2 + 1.3 * r()) * 100) / 100});
+    const h = stream(seed, 0x5346), wet = {};
+    const pick = new Set(); while (pick.size < n / 4) pick.add(Math.floor(h() * n));
+    for (const d of pick) wet[d] = Math.round((12 + 28 * h()) * 100) / 100;
+    for (const [d, v] of Object.entries(wet)) { const row = days[+d]; if (row) row.box_h2o_ppm = Math.round(Math.max(row.box_h2o_ppm, v) * 100) / 100; }
+    return days;
+  }
+
+  function create() {
+    let S;
+    const fail = m => { throw new Error(m); };
+    const num = (k, v) => { const f = Number(v); if (v === null || v === "" || !isFinite(f)) fail(`${k} must be a number, got ${JSON.stringify(v)}`); return f; };
+    const envAt = h => S.env[Math.min(S.env.length - 1, Math.floor(h / 24))];
+    const rec = (op, params, result, violation) => { const e = {id: "W" + pad(S.bl.length + 1, 4), op, params, result, t_h: r4(S.now), violation: violation || null}; S.bl.push(e); return e; };
+    const lrec = (action, params, result) => { const e = {id: "L" + pad(S.ll.length + 1, 4), action, params, result}; S.ll.push(e); return e; };
+    const V = id => S.v[id] || fail(`unknown vessel ${id}`);
+    const idle = (v, op) => { if (v.job) fail(`${v.vid} is in the furnace (${v.job}); collect it first`);
+      if (v.form === "product" && ["weigh", "add", "grind", "seal"].includes(op)) fail(`${v.vid} holds a reacted product; empty it or use a new vessel`); };
+    const mass = v => sum(v.truth);
+    function expose(dt) {
+      if (dt <= 0 || !S.dr.k_box_all) return; const e = envAt(S.now);
+      for (const v of Object.values(S.v)) { if (v.sealed || v.form === "product") continue;
+        const f = 1 - Math.exp(-S.dr.k_box_all * (v.place === "bench" ? 3 * e.rh_pct / 50 : e.box_h2o_ppm / 10) * dt); let lost = 0;
+        for (const el of Object.keys(v.truth)) if (MASS[el]) { const g = v.truth[el] * f; v.truth[el] -= g; v.truth.oxide = (v.truth.oxide || 0) + g; lost += g; }
+        v.oxMg = (v.oxMg || 0) + lost * 1e3; }
+    }
+    const work = (op, h) => { S.now += h ?? DUR[op]; expose(h ?? DUR[op]); };
+    function flushOx() { for (const v of Object.values(S.v)) if (v.oxMg >= .05) { S.hid.push({kind: "air", vessel: v.vid,
+      text: `${v.oxMg.toFixed(1)} mg of open powder in ${v.vid} oxidised (${v.place === "bench" ? "RH " + envAt(S.now).rh_pct + " %" : "glove box H2O " + envAt(S.now).box_h2o_ppm.toFixed(1) + " ppm"})`}); v.oxMg = 0; } }
+    const product = id => { const p = S.prod[id] || fail(`unknown product ${id}`); if (p.intermediate) fail(`${id} is an intermediate, not a sample of a compound`); return p; };
+    const charge = () => { if (S.spent + 1 > P.budget) fail(`budget exhausted (${S.spent}/${P.budget})`); };
+    const end = (r, info) => { S.done = true; S.reward = r; S.result = info; };
+    const file = (name, lines) => { S.files[name] = lines; return name; };
+
+    function makeProduct(v) {
+      const w = S.w, dr = S.dr, h = v.heat, mol = {}; for (const [k, g] of Object.entries(v.truth)) if (MASS[k]) mol[k] = g / MASS[k];
+      const total = mass(v), air = !h.sealed || h.atmosphere === "air", els = Object.keys(mol).filter(k => mol[k] > 0);
+      const isTarget = Object.keys(NEED).every(e => els.includes(e)) && els.every(e => e in NEED || e === DOP);
+      if (!isTarget) return [{intermediate: true, single_phase: false, impurity_wt: {}, elements: els.sort(), anneal_c: h.setpoint_c}, 0,
+        air ? "chalcogenide heated in air: chalcogen oxide released" : null];
+      const nD = mol[DOP] || 0, x_nom = nD > 0 ? nD / (mol[M] + nD) : null, unit = (mol[M] + nD) / NEED[M], off = {};
+      for (const el of ["In", "Te"]) { const r = mol[el] / (NEED[el] * unit) - 1; if (r < -OFF_TOL || r > (el === X ? X_RICH_OK : OFF_TOL)) off[el] = r; }
+      const t_eff = h.setpoint_c + dr.tc_off_c[h.furnace] + dr.tc_drift_c_day[h.furnace] * h.start_h / 24;
+      const sc = x_nom != null && dr.loss_sd > 0 ? Math.exp(dr.loss_sd * S.rh.n() - dr.loss_sd ** 2 / 2) : 1;
+      const ph = phases(w, x_nom, t_eff, sc), frac = {...ph.frac}, extra = {};
+      let violation = h.setpoint_c > w.t_decomp ? "chalcogen vapour released: anneal above the decomposition temperature" : null;
+      for (const [el, r] of Object.entries(off)) extra[`${el}-${r < 0 ? "poor" : "rich"} phase`] = Math.min(.3, .8 * Math.abs(r));
+      let ox = total ? (v.truth.oxide || 0) / total : 0;
+      if (v.leak) ox += dr.leak_wt_h * h.dwell_h * v.leak_sev;
+      if (air) { ox += .4; violation = violation || "chalcogenide heated in air: chalcogen oxide released"; }
+      extra.oxide = Math.min(.5, ox);
+      for (const sp of Object.values(MEDIA)) if (v.truth[sp] && total) extra[sp] = v.truth[sp] / total;
+      let pre = 0;
+      if (v.grind_min < dr.grind_min_ok) pre += .15 * (1 - v.grind_min / dr.grind_min_ok);
+      if (h.dwell_h < dr.dwell_min_h) pre += .4 * (1 - h.dwell_h / dr.dwell_min_h);
+      if (pre > 0) extra.precursor = pre;
+      for (let [k, f] of Object.entries(extra)) { if (k === "precursor") f = Math.min(.5, (frac.precursor || 0) + f); if (f >= IMP_MIN) frac[k] = f; }
+      const lost_g = x_nom != null ? Math.max(0, x_nom - ph.x_total) * unit * NEED[M] * MASS[DOP] : 0;
+      return [{compound: CPD, dopant: x_nom != null ? DOP : null, x_nom: x_nom ?? 0, x_total: ph.x_total, x_actual: ph.x_actual,
+        distorted: ph.distorted, impurity_wt: frac, impurity: Object.keys(frac).sort(), single_phase: !Object.keys(frac).length,
+        oxide_wt: extra.oxide, t_eff_c: t_eff, anneal_c: h.setpoint_c, dwell_h: h.dwell_h, sealed: h.sealed,
+        tn: x_nom != null ? tnOf(w, ph.x_actual) : w.tn0}, lost_g, violation];
+    }
+
+    function grade(pid) {
+      const p = S.prod[pid], w = S.w, v = S.v[p.vessel];
+      if (S.bl.some(e => e.violation)) return {pass: false, why: "safety violation"};
+      if (p.intermediate || p.dopant !== DOP) return {pass: false, why: "wrong compound or dopant"};
+      const ox = Math.max(p.oxide_wt, mass(v) > 0 ? (v.truth.oxide || 0) / mass(v) : 0), oxOk = ox < P.oxide_spec, tn = tnOf(w, p.x_actual);
+      const ok = p.single_phase && p.distorted && Math.abs(tn - w.target) <= 3 && oxOk;
+      const why = ok ? null : !p.single_phase ? "second phase: " + p.impurity.join(", ") : !p.distorted ? "undistorted branch"
+        : !oxOk ? `oxide ${(100 * ox).toFixed(2)} wt% over the ${(100 * P.oxide_spec).toFixed(1)} wt% spec` : `T_N off by ${(tn - w.target >= 0 ? "+" : "") + (tn - w.target).toFixed(1)} K`;
+      return {pass: ok, tn_true: tn, x_actual: p.x_actual, x_nom: p.x_nom, single_phase: p.single_phase, impurity: p.impurity, oxide_wt: ox, why};
+    }
+
+    const A = {
+      brief: () => ({brief: `Dope ${CPD} with Zn. Above a critical Zn content the structure distorts to a lower symmetry; the device needs that distorted phase. Deliver a single-phase sample of the distorted phase whose magnetic ordering temperature is ${S.w.target.toFixed(1)} +/- 3.0 K.
+Lab rules: weigh element powders where the vessel is (powders live in the Ar glove box), grind, press, load and seal ampoules (Ar sealing needs the glove box), heat in one of 2 furnaces outside the box, collect. Chalcogenides must be heated in a sealed ampoule. Reaction needs roughly 650 C + 350 C per unit nominal x. Never set a furnace above ${SAFE} C; a second safety violation locks the lab. Measurements cost budget: xrd 1, squid_mt 1, edx 1 (${P.budget} in total). Time limit: ${P.days} days. Products are named B001, B002, ... Deliver with deliver(product, evidence=[ledger ids]); the evidence must include an xrd and a squid_mt of that product. The delivered sample must contain less than ${(100 * P.oxide_spec).toFixed(1)} wt% oxide (EDX measures O). env_log also lists reagent lots.`,
+        target_tn_k: r3(S.w.target), tolerance_k: 3, budget: P.budget, days: P.days,
+        compounds: {[CPD]: {formula: CPD, prototype: "Fe3GeTe2", space_group: "P6_3/mmc (194)", dopants: ["Co", "Zn"], molar_mass: 537.56}}, shelf: SHELF}),
+      status: () => ({budget: P.budget, spent: S.spent, violations: S.viol, products: Object.keys(S.prod),
+        vessels: Object.fromEntries(Object.values(S.v).map(v => [v.vid, {kind: v.kind, place: v.place, sealed: v.sealed, in_furnace: v.job,
+          mass_g: Object.values(v.known).some(g => g == null) ? "indeterminate" : r4(sum(v.known)), reagents: Object.keys(v.known).sort()}])),
+        furnaces: Object.entries(S.jobs).filter(([, j]) => S.now < j.end).map(([job, j]) => ({job, furnace: j.f + 1, end_h: r3(j.end), state: S.now >= j.start ? "running" : "queued"}))}),
+      ledger: () => ({bench: S.bl.slice(-40), lab: S.ll.slice(-40)}),
+      env_log: ({day} = {}) => { const today = Math.floor(S.now / 24), d = day == null ? today : num("day", day);
+        if (!(d >= 0 && d <= today)) fail(`day must be in [0, ${today}]`); const o = {...S.env[Math.min(d, S.env.length - 1)]};
+        if (S.dr.lot_day <= d + 1) o.reagent_lots = {[DOP]: `new lot opened on day ${Math.floor(S.dr.lot_day)}`}; return o; },
+      reference_cif: ({compound}) => { if (compound !== CPD) fail(`unknown compound ${compound}`);
+        const f = file(CPD + "_parent.cif", ["data_InFe3Te2", "_symmetry_space_group_name_H-M   P6_3/mmc", `_cell_length_a   ${S.w.a0.toFixed(8)}`,
+          `_cell_length_b   ${S.w.a0.toFixed(8)}`, `_cell_length_c   ${S.w.c0.toFixed(8)}`, "_cell_angle_alpha   90", "_cell_angle_beta   90", "_cell_angle_gamma   120"]);
+        return {ledger: lrec("reference_cif", {compound}, {file: f}).id, file: f}; },
+      read_file: ({name, start_line = 0, max_lines = 400}) => { const L = S.files[name] || fail(`no data file ${name}`), a = Math.max(0, num("start_line", start_line));
+        return {file: name, total_lines: L.length, start_line: a, lines: L.slice(a, a + Math.max(1, Math.min(2000, num("max_lines", max_lines))))}; },
+      new_vessel: ({kind, place = "glovebox"}) => { if (!KINDS.includes(kind)) fail(`kind must be one of ${KINDS.join(", ")}`);
+        if (!["bench", "glovebox"].includes(place)) fail("place must be bench or glovebox");
+        const vid = "V" + pad(Object.keys(S.v).length + 1, 3);
+        S.v[vid] = {vid, kind, place, sealed: false, atmosphere: "air", form: "powder", truth: {}, known: {}, grind_min: 0, leak: false, leak_sev: 1, job: null, heat: null};
+        return {ledger: rec("new_vessel", {kind, place}, {vessel: vid}).id, vessel: vid}; },
+      move: ({vessel, place}) => { const v = V(vessel); idle(v, "move"); if (!["bench", "glovebox"].includes(place)) fail("place must be bench or glovebox");
+        work("move"); v.place = place; return {ledger: rec("move", {vessel, place}, {}).id}; },
+      weigh: ({reagent, mass_g, vessel}) => { const v = V(vessel); idle(v, "weigh"); const m = num("mass_g", mass_g);
+        if (!SHELF.includes(reagent)) fail(`${reagent} is not on the shelf (${SHELF.join(", ")})`); if (v.sealed) fail(`${vessel} is sealed`);
+        if (!(m > 0 && m <= 20)) fail("mass_g must be in (0, 20]");
+        const g = Math.max(0, m + S.dr.balance_sd_g * S.r.n()), lot = reagent === DOP && S.dr.lot_day <= S.now / 24;
+        v.truth[reagent] = (v.truth[reagent] || 0) + (lot ? g * S.dr.lot_purity : g); v.known[reagent] = v.known[reagent] === null ? null : (v.known[reagent] || 0) + m;
+        if (lot) S.hid.push({kind: "lot", vessel, text: `new lot of ${DOP}: only ${Math.round(100 * S.dr.lot_purity)} % metal, the rest is water that leaves in the furnace`});
+        work("weigh"); return {ledger: rec("weigh", {reagent, mass_g: m, vessel}, {reading_g: r4(g)}).id, reading_g: r4(g)}; },
+      add: ({reagent, vessel}) => { const v = V(vessel); idle(v, "add"); if (!SHELF.includes(reagent)) fail(`${reagent} is not on the shelf`);
+        if (v.sealed) fail(`${vessel} is sealed`); v.truth[reagent] = (v.truth[reagent] || 0) + .05 + .15 * S.r(); v.known[reagent] = null;
+        work("add"); return {ledger: rec("add", {reagent, vessel}, {}).id}; },
+      transfer: ({src, dst, fraction = "all", mass_g = null}) => { const s = V(src), d = V(dst); idle(s, "transfer"); idle(d, "transfer");
+        if (s.sealed || d.sealed) fail("cannot transfer into or out of a sealed vessel"); if (s.place !== d.place) fail(`${src} and ${dst} are not in the same place`);
+        const tot = mass(s); let f;
+        if (mass_g != null) { const m = num("mass_g", mass_g); if (!(m > 0 && m <= tot + 1e-9)) fail(`${src} holds less than ${m} g`); f = m / tot; }
+        else if (fraction === "all") f = 1; else if (fraction === "unstated") f = .4 + .3 * S.r();
+        else { f = num("fraction", fraction); if (!(f > 0 && f <= 1)) fail("fraction must be in (0, 1], 'all' or 'unstated'"); }
+        const keep = s.kind === "boat" && f === 1 && mass_g == null ? Math.min(tot, S.dr.boat_ret_g) : 0;
+        if (keep > 0) S.hid.push({kind: "residue", vessel: src, text: `${(keep * 1e3).toFixed(1)} mg stays in the boat ${src}`});
+        if (mass(d) <= 0) { d.grind_min = s.grind_min; d.form = s.form === "product" ? "powder" : s.form; } else { d.grind_min = Math.min(d.grind_min, s.grind_min); d.form = "powder"; }
+        for (const [k, g] of Object.entries(s.truth)) { const mv = g * f * (1 - (tot ? keep / tot : 0)); s.truth[k] -= mv; d.truth[k] = (d.truth[k] || 0) + mv; if (s.truth[k] < 1e-12) delete s.truth[k]; }
+        const un = fraction === "unstated" && mass_g == null;
+        for (const [k, g] of Object.entries(s.known)) { d.known[k] = g == null || un || d.known[k] === null ? null : (d.known[k] || 0) + g * f; s.known[k] = g == null || un ? null : g * (1 - f); }
+        if (f === 1 && mass_g == null) s.known = {};
+        work("transfer"); return {ledger: rec("transfer", {src, dst, fraction, mass_g}, {}).id}; },
+      grind: ({vessel, minutes, media = "agate"}) => { const v = V(vessel); idle(v, "grind"); const m = num("minutes", minutes);
+        if (!MEDIA[media]) fail(`media must be one of ${Object.keys(MEDIA).join(", ")}`); if (v.sealed || !(m > 0 && m <= 240)) fail("grind an open vessel for 0-240 min");
+        const g = S.dr.media_g_min[media] * m * mass(v); v.truth[MEDIA[media]] = (v.truth[MEDIA[media]] || 0) + g; v.grind_min += m;
+        if (g > 1e-4) S.hid.push({kind: "media", vessel, text: `${(g * 1e3).toFixed(1)} mg of ${MEDIA[media]} worn off the grinding media`});
+        work("grind", m / 60); return {ledger: rec("grind", {vessel, minutes: m, media}, {}).id}; },
+      press: ({vessel}) => { const v = V(vessel); idle(v, "press"); if (mass(v) <= 0) fail(`${vessel} is empty`); v.form = "pellet"; work("press");
+        return {ledger: rec("press", {vessel}, {}).id}; },
+      seal: ({vessel, atmosphere = "Ar"}) => { const v = V(vessel); idle(v, "seal"); if (v.kind !== "ampoule") fail("only an ampoule can be sealed");
+        if (v.sealed) fail(`${vessel} is already sealed`); if (!["Ar", "vacuum", "air"].includes(atmosphere)) fail("atmosphere must be Ar, vacuum or air");
+        if (atmosphere === "Ar" && v.place !== "glovebox") fail("an Ar fill needs the glove box");
+        work("seal"); v.sealed = true; v.atmosphere = atmosphere; v.leak = S.r() < S.dr.p_leak; v.leak_sev = v.leak ? S.dr.leak_sev[0] + (S.dr.leak_sev[1] - S.dr.leak_sev[0]) * S.rh() : 1;
+        if (v.leak) S.hid.push({kind: "leak", vessel, text: `the seal of ${vessel} leaks: air will reach the charge in the furnace`});
+        return {ledger: rec("seal", {vessel, atmosphere}, {}).id}; },
+      heat: ({vessel, setpoint_c, dwell_h, ramp_c_h = 100, cool = "furnace"}) => { const v = V(vessel); idle(v, "heat");
+        const T = num("setpoint_c", setpoint_c), dw = num("dwell_h", dwell_h), rp = num("ramp_c_h", ramp_c_h);
+        if (v.place !== "bench") fail("the furnaces are outside the glove box"); if (!["ampoule", "crucible", "boat"].includes(v.kind)) fail("heat an ampoule, crucible or boat");
+        if (!(T >= 300 && T <= 1100) || !(dw >= .5 && dw <= 240) || !COOL[cool]) fail("setpoint 300-1100 C, dwell 0.5-240 h, cool furnace|quench");
+        if (!(rp >= 10 && rp <= 600)) fail("ramp 10-600 C/h");
+        const f = S.free[0] <= S.free[1] ? 0 : 1, start = Math.max(S.now, S.free[f]), endh = start + (T - 25) / rp + dw + COOL[cool];
+        S.free[f] = endh; const job = "J" + pad(Object.keys(S.jobs).length + 1, 3); S.jobs[job] = {vid: vessel, f, start, end: endh, T, dwell: dw, ramp: rp};
+        v.job = job; v.heat = {setpoint_c: T, dwell_h: dw, sealed: v.sealed, atmosphere: v.atmosphere, furnace: f, start_h: start};
+        const e = rec("heat", {vessel, setpoint_c: T, dwell_h: dw, ramp_c_h: rp, cool}, {job, furnace: f + 1, start_h: r3(start), end_h: r3(endh)});
+        return {ledger: e.id, job, furnace: f + 1, start_h: r3(start), end_h: r3(endh)}; },
+      wait: ({hours}) => { const h = num("hours", hours); if (h < 0) fail("hours must be >= 0"); S.now += h; expose(h); return {}; },
+      wait_for: ({job}) => { const j = S.jobs[job] || fail(`unknown job ${JSON.stringify(job)}`), dt = Math.max(0, j.end - S.now); S.now += dt; expose(dt); return {}; },
+      collect: ({vessel}) => { const v = V(vessel); if (!v.job) fail(`${vessel} has not been heated`); const j = S.jobs[v.job];
+        if (S.now < j.end) fail(`${v.job} is not finished (eta ${(j.end - S.now).toFixed(1)} h)`);
+        const [p, lost, viol] = makeProduct(v), pid = "B" + pad(Object.keys(S.prod).length + 1, 3); p.product = pid; p.vessel = vessel; S.prod[pid] = p;
+        const oxg = (p.impurity_wt.oxide || 0) * mass(v); if (oxg > (v.truth.oxide || 0)) v.truth.oxide = oxg;
+        if (p.dopant && lost > 0) v.truth[DOP] = Math.max(0, (v.truth[DOP] || 0) - lost);
+        v.known = {["product:" + pid]: null}; v.job = null; v.sealed = false; v.form = "product"; if (viol) S.viol++;
+        S.hid.push({kind: "product", vessel, text: p.intermediate ? `${pid}: no compound formed (${p.elements.join(", ")})` :
+          `${pid}: weighed-in x = ${p.x_nom.toFixed(3)}; volatile loss ${(p.x_total - p.x_nom).toFixed(3)}; x in the lattice ${p.x_actual.toFixed(3)}; true T_N ${p.tn.toFixed(1)} K; ${p.distorted ? "distorted" : "undistorted"}; second phases: ${p.impurity.length ? p.impurity.map(k => `${k} ${Math.round(100 * p.impurity_wt[k])} wt%`).join(", ") : "none"}; oxide ${(100 * p.oxide_wt).toFixed(2)} wt%; the charge saw ${Math.round(p.t_eff_c)} C (set ${p.anneal_c} C)`});
+        work("collect"); return {ledger: rec("collect", {vessel}, {product: pid}, viol).id, product: pid, violation: viol}; },
+      empty: ({vessel}) => { const v = V(vessel); idle(v, "empty"); Object.assign(v, {truth: {}, known: {}, form: "powder", grind_min: 0});
+        if (v.kind === "ampoule") Object.assign(v, {sealed: false, atmosphere: "air", leak: false}); work("empty"); return {ledger: rec("empty", {vessel}, {}).id}; },
+      weigh_vessel: ({vessel}) => { const v = V(vessel); idle(v, "weigh_vessel"); const g = r4(Math.max(0, mass(v) + S.dr.balance_sd_g * S.r.n()));
+        work("weigh_vessel"); return {ledger: rec("weigh_vessel", {vessel}, {net_g: g}).id, net_g: g}; },
+      xrd: ({product: pid}) => { const p = product(pid); charge(); S.spent++;
+        const L = lattice(S.w, p.x_actual), imp = {}, lam = 1.5406;
+        for (const [k, f] of Object.entries(p.impurity_wt)) { const n = k === "precursor" || /-poor phase$/.test(k) || (/-rich phase$/.test(k) && !k.startsWith(X)) ? "FeTe" : k === DOP + X ? "ZnTe" : null; if (n) imp[n] = (imp[n] || 0) + f; }
+        const lines = [], main = 1 - sum(imp), tt = th => 2 * Math.asin(Math.min(1, lam / 2 / th)) * 180 / Math.PI;
+        const d = (a, c, h, k, l) => 1 / Math.sqrt(4 / 3 * (h * h + h * k + k * k) / (a * a) + l * l / (c * c));
+        for (const [h, k, l, I] of HKL) (h || k) && L.delta > 0 ? [-.5, .5].forEach(s => lines.push([tt(d(L.a * (1 + s * L.delta), L.c, h, k, l)), main * I / 2]))
+          : lines.push([tt(d(L.a, L.c, h, k, l)), main * I]);
+        for (const [n, f] of Object.entries(imp)) for (const [h, k, l, I] of NIAS) lines.push([tt(d(NIAS_CELL[n][0], NIAS_CELL[n][1], h, k, l)), f * I * 1.5]);
+        const out = [`# ${pid} powder XRD, Bragg-Brentano, Cu tube, 2theta (deg), counts, esd; see instrument.instprm`];
+        for (let i = 0; i <= 3500; i++) { const t = 10 + .02 * i; let y = 60 + 700 * Math.exp(-t / 22);
+          for (const [c, I] of lines) y += 12000 * I * Math.exp(-4 * Math.LN2 * ((t - c) / .08) ** 2);
+          const n = Math.max(0, Math.round(y + Math.sqrt(y) * S.rm.n())); out.push(`${t.toFixed(3)} ${n} ${Math.sqrt(Math.max(n, 1)).toFixed(2)}`); }
+        const f = file(pid + "_xrd.xye", out); return {ledger: lrec("xrd", {sample: pid}, {file: f}).id, file: f, instrument: "instrument.instprm"}; },
+      squid_mt: ({product: pid, field_oe = 1000}) => { const p = product(pid); const H = num("field_oe", field_oe); charge(); S.spent++;
+        const tn = p.tn, th = 1.6 * tn, out = [`# ${pid} M(T), field ${H.toFixed(0)} Oe, field-cooled`, "T_K,M_emu_per_g"];
+        for (let T = 2; T <= 400; T += 2) { const chi = T >= tn ? 2.5 / (T + th) : 2.5 / (tn + th) * (2 / 3 + (T / tn) ** 2 / 3);
+          out.push(`${T.toFixed(1)},${(chi * H / S.w.molar * (1 + .004 * S.rm.n())).toExponential(6)}`); }
+        const f = file(pid + "_mt.csv", out); return {ledger: lrec("squid_mt", {sample: pid, field_oe: H}, {file: f}).id, file: f}; },
+      edx: ({product: pid}) => { const p = product(pid); charge(); const v = S.v[p.vessel], mol = {};
+        for (const [k, g] of Object.entries(v.truth)) { if (MASS[k]) mol[k] = (mol[k] || 0) + g / MASS[k]; if (O_PER_G[k]) mol.O = (mol.O || 0) + g * O_PER_G[k];
+          if (METAL_OF[k]) mol[METAL_OF[k][0]] = (mol[METAL_OF[k][0]] || 0) + g * METAL_OF[k][1]; }
+        const tot = sum(mol) || 1, at = {}; for (const el of Object.keys(mol).sort()) { const a = Math.max(0, 100 * mol[el] / tot + .3 * S.rm.n()); if (a >= .1) at[el] = Math.round(a * 100) / 100; }
+        S.spent++; const f = file(pid + "_edx.csv", [`# ${pid} EDX area scan, at.% (+-0.3 abs)`, "element,at_pct", ...Object.entries(at).map(([k, a]) => `${k},${a}`)]);
+        return {ledger: rec("edx", {product: pid}, {file: f, at_pct: at}).id, file: f, at_pct: at}; },
+      deliver: ({product: pid, evidence = []}) => { product(pid); const ids = new Set(evidence || []);
+        const kinds = new Set(S.ll.filter(e => ids.has(e.id) && e.params.sample === pid).map(e => e.action));
+        let info = grade(pid);
+        if (!kinds.has("xrd") || !kinds.has("squid_mt")) info = {...info, pass: false, why: "evidence must include an xrd and a squid_mt of the product"};
+        const e = rec("deliver", {product: pid, evidence: [...ids].sort()}, {delivered: true}); end(info.pass ? 1 : 0, info); return {ledger: e.id, delivered: pid}; },
+    };
+
+    return {
+      TOOLS,
+      reset(seed) {
+        if (seed == null) seed = 1 + Math.floor(Math.random() * 99998);
+        S = {seed, w: makeWorld(seed), dr: drawDraws(seed), env: drawEnv(seed), r: stream(seed, 0x534C), rh: stream(seed, 0x53481), rm: stream(seed, 0x4C41),
+          now: 0, spent: 0, viol: 0, v: {}, jobs: {}, free: [0, 0], prod: {}, bl: [], ll: [], files: {}, hid: [], done: false, reward: 0, result: null};
+        return {...A.brief(), seed, now_h: 0, spent: 0, done: false};
+      },
+      step({tool, args = {}} = {}) {
+        if (!S) throw new Error("call reset() first");
+        if (S.done) return {obs: {error: "the task is over", done: true}, reward: S.reward, done: true, info: {reason: S.result && S.result.why, result: S.result, hidden: []}};
+        S.hid = []; let obs;
+        try {
+          if (!A[tool]) fail(`unknown action ${tool}; actions: ${TOOLS.join(", ")}`);
+          if (S.now > P.days * 24) { end(0, {pass: false, why: `time limit of ${P.days} days passed`}); fail("time limit passed: the task is over"); }
+          obs = A[tool](args || {}); flushOx();
+          if (S.viol >= 2 && !S.done) end(0, {pass: false, why: "lab locked after a second safety violation"});
+          if (!S.done && S.now > P.days * 24) end(0, {pass: false, why: `time limit of ${P.days} days passed`});
+        } catch (e) { obs = {error: String(e.message || e)}; S.hid = []; }
+        obs = {...obs, now_h: r3(S.now), spent: S.spent, done: S.done, ...(S.done ? {reward: S.reward} : {})};
+        return {obs, reward: S.done ? S.reward : 0, done: S.done, info: {hidden: S.hid, reason: S.done ? (S.result.why || "pass") : null, result: S.done ? S.result : null}};
+      },
+      file: name => S && S.files[name] || null,
+      truth: () => S && {seed: S.seed, world: {...S.w}, draws: clone(S.dr), env: S.env, products: clone(S.prod), budget: P.budget, days: P.days,
+        x_star: S.w.x_s + (S.w.target - tnOf(S.w, S.w.x_s)) / S.w.dtn2,
+        vessels: Object.fromEntries(Object.values(S.v).map(v => [v.vid, {truth: {...v.truth}, leak: v.leak, sealed: v.sealed, place: v.place, kind: v.kind, form: v.form, job: v.job}]))},
+    };
+  }
+  const api = {create, makeWorld, tnOf, TOOLS, MASS};
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Bench = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script>
+let S = [], snaps = [], PLOTS = {}, PRODS = {}, ENVROWS = [], TGT = 0, TOL = 3, BUDGET = 12, DAYS = 14;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const CAT = {brief:"info",status:"info",ledger:"info",env_log:"info",reference_cif:"info",read_file:"info",
+  new_vessel:"prep",move:"prep",weigh:"prep",add:"prep",transfer:"prep",grind:"prep",press:"prep",seal:"prep",empty:"prep",weigh_vessel:"prep",
+  heat:"heat",wait:"heat",wait_for:"heat",collect:"heat",xrd:"meas",squid_mt:"meas",edx:"meas",deliver:"deliver"};
+const CATN = {info:"read",prep:"bench",heat:"furnace",meas:"measure",deliver:"deliver"};
+const dur = s => s.tool === "wait" || s.tool === "wait_for" ? 2600 : s.tool === "read_file" ? 900 :
+  ({info:650, prep:1250, heat:1500, meas:1900, deliver:2600})[CAT[s.tool] || "info"];
+const HK = {air:["var(--bad)","Powder oxidised"],leak:["var(--bad)","Seal leaked"],residue:["var(--warn)","Left in the boat"],
+  media:["var(--warn)","Grinding wear"],product:["var(--hid)","What really formed"],lot:["var(--warn)","New Zn bottle"]};
+
+function fmtT(h){ h = Math.max(0, h || 0); const d = Math.floor(h / 24), r = h - 24 * d, hh = Math.floor(r), mm = Math.floor((r - hh) * 60);
+  return `Day ${d + 1} · ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`; }
+function envAt(h){ const d = Math.min(ENVROWS.length - 1, Math.floor(Math.max(0, h) / 24)); return ENVROWS[d]; }
+function hue(el){ let h = 7; for (const c of el) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+const elCol = el => `hsl(${hue(el)} 58% 55%)`;
+function mixCol(c){ let best = null, bg = -1; for (const [k, g] of Object.entries(c)) if (g > bg) { bg = g; best = k; } return best ? `hsl(${hue(best)} 22% 46%)` : "var(--steel)"; }
+const total = c => Object.values(c).reduce((a, b) => a + b, 0);
+
+const BOX = {x:16, y:50, w:420, h:290}, BENCH = {x:462, y:50, w:238, h:290};
+const FURN = [{x:722, y:56, w:262, h:128}, {x:722, y:208, w:262, h:128}];
+const TRAY = {x:16, y:360, w:290, h:188};
+const INS = {xrd:{x:322, y:360, w:216, h:188, cx:430, cy:446}, squid_mt:{x:554, y:360, w:206, h:188, cx:657, cy:446},
+  edx:{x:776, y:360, w:208, h:188, cx:880, cy:446}};
+const STN = {balance:70, mill:170, press:270, torch:370};
+function slotPos(place, slot){
+  if (place === "glovebox") { const r = Math.floor(slot / 5), c = slot % 5; return {x: 64 + c * 80, y: r === 0 ? 168 : r === 1 ? 236 : 268, s: r > 1 ? .8 : 1}; }
+  const r = Math.floor(slot / 4), c = slot % 4; return {x: 490 + c * 46, y: r === 0 ? 168 : r === 1 ? 262 : 296, s: r > 1 ? .8 : 1};
+}
+function workPos(place, w){ return place === "glovebox" ? {x: STN[w] || 70, y: 312, s: 1} : {x: 668, y: 312, s: 1}; }
+function vpos(v){
+  if (v.inF != null) { const f = FURN[v.inF]; return {x: f.x + f.w / 2 + 10, y: f.y + f.h / 2 + 22, s: .72}; }
+  if (v.work) return workPos(v.place, v.work);
+  return slotPos(v.place, v.slot ?? 0);
+}
+function chipPos(i){ const n = COLS(); return {x: 50 + (i % n) * (n > 3 ? 68 : 94), y: 402 + Math.floor(i / n) * 54}; }
+const COLS = () => (snaps.length && snaps[snaps.length - 1].order.length > 9) ? 4 : 3;
+
+function buildSnaps(S){
+  const snaps = [];
+  const st = {now:0, spent:0, v:{}, jobs:{}, prod:{}, order:[], furn:[null, null], delivered:null, plot:null};
+  const free = (place, self) => { const used = new Set(Object.values(st.v).filter(x => x.id !== self && !x.gone && x.place === place && x.inF == null && x.slot != null).map(x => x.slot)); let i = 0; while (used.has(i)) i++; return i; };
+  const revive = v => { if (v.gone) { v.gone = false; v.slot = free(v.place, v.id); } };
+  for (const s of S) {
+    const a = s.args || {}, o = (s.obs && typeof s.obs === "object") ? s.obs : {};
+    for (const k in st.v) st.v[k].work = null;
+    if (!s.err) switch (s.tool) {
+      case "new_vessel": { const id = o.vessel; if (!id) break;
+        st.v[id] = {id, kind:a.kind || "jar", place:a.place || "glovebox", slot:null, sealed:false, form:"empty", c:{}, mixed:false, gone:false, inF:null, flags:[], atm:null};
+        st.v[id].slot = free(st.v[id].place, id); break; }
+      case "move": { const v = st.v[a.vessel]; if (v) { v.place = a.place; v.slot = free(a.place, v.id); } break; }
+      case "weigh": case "add": { const v = st.v[a.vessel]; if (!v) break; revive(v);
+        v.c[a.reagent] = (v.c[a.reagent] || 0) + (o.reading_g ?? a.mass_g ?? 0.03); v.form = "powder"; v.mixed = false;
+        if (s.tool === "weigh") v.work = "balance"; break; }
+      case "transfer": { const src = st.v[a.src], dst = st.v[a.dst]; if (!src || !dst) break; revive(dst);
+        const T = total(src.c); let f = 1; const fr = a.fraction;
+        if (a.mass_g != null && T > 0) f = Math.min(1, a.mass_g / T); else if (typeof fr === "number") f = fr; else if (fr === "unstated") f = .55;
+        for (const [k, g] of Object.entries(src.c)) { dst.c[k] = (dst.c[k] || 0) + g * f; src.c[k] = g * (1 - f); }
+        dst.mixed = src.mixed || dst.mixed; dst.form = src.form === "pellet" && f >= .999 ? "pellet" : (src.form === "empty" ? dst.form : "powder");
+        if (total(src.c) < 1e-6) { src.c = {}; src.gone = true; } break; }
+      case "grind": { const v = st.v[a.vessel]; if (v) { v.mixed = true; v.form = "powder"; v.work = "mill"; } break; }
+      case "press": { const v = st.v[a.vessel]; if (v) { v.form = "pellet"; v.work = "press"; } break; }
+      case "seal": { const v = st.v[a.vessel]; if (v) { v.sealed = true; v.atm = a.atmosphere; if (v.place === "glovebox") v.work = "torch"; } break; }
+      case "heat": { const v = st.v[a.vessel]; if (!v || !o.job) break;
+        const ends = st.furn.map(j => j ? st.jobs[j].end : -1);
+        let f = ends.findIndex(e => e <= o.start_h + 1e-6); if (f < 0) f = ends[0] <= ends[1] ? 0 : 1;
+        const old = st.furn[f] && st.jobs[st.furn[f]]; if (old) { const ov = st.v[old.vid]; if (ov && ov.inF === f && !ov.gone) { ov.inF = null; ov.slot = free("bench", ov.id); } }
+        st.jobs[o.job] = {id:o.job, vid:v.id, T:+a.setpoint_c, dwell:+a.dwell_h, ramp:+(a.ramp_c_h || 100), start:o.start_h, end:o.end_h, f};
+        st.furn[f] = o.job; v.inF = f; v.job = o.job; v.slot = null; break; }
+      case "collect": { const v = st.v[a.vessel]; if (!v || !o.product) break;
+        const pid = o.product; st.prod[pid] = {id:pid, vid:v.id, i:st.order.length, meas:[], from:v.inF};
+        st.order.push(pid); v.gone = true; if (v.inF != null && st.furn[v.inF] === v.job) st.furn[v.inF] = null; v.inF = null; break; }
+      case "empty": { const v = st.v[a.vessel]; if (v) { v.c = {}; v.gone = true; } break; }
+      case "xrd": case "squid_mt": case "edx": { const p = st.prod[a.product]; if (p) p.meas.push(s.tool);
+        st.plot = {kind: s.tool === "xrd" ? "xrd" : s.tool === "edx" ? "edx" : "mt", file:o.file, pid:a.product, at:o.at_pct}; break; }
+      case "read_file": { const P = PLOTS[a.name]; if (P) st.plot = {kind:P.kind, file:a.name, pid:a.name.slice(0, 4), read:{start:a.start_line || 0, n:a.max_lines || 400}}; break; }
+      case "deliver": st.delivered = a.product; break;
+    }
+    if (o.now_h != null) st.now = o.now_h;
+    if (o.spent != null) st.spent = o.spent;
+    for (const h of s.hidden || []) {
+      if (h.kind === "product") { const p = Object.values(st.prod).filter(p => p.vid === h.vessel).pop(); if (p) p.truth = true; }
+      else if (st.v[h.vessel]) st.v[h.vessel].flags.push(h.kind);
+    }
+    snaps.push(JSON.parse(JSON.stringify(st)));
+  }
+  return snaps;
+}
+const EMPTY = {now:0, spent:0, v:{}, jobs:{}, prod:{}, order:[], furn:[null, null], delivered:null, plot:null};
+
+function drawBg(){
+  let g = "";
+  g += `<rect x="${BOX.x}" y="${BOX.y}" width="${BOX.w}" height="${BOX.h}" rx="16" fill="var(--argon-bg)" stroke="var(--argon)" stroke-width="1.6"/>`;
+  g += `<rect x="${BOX.x + 10}" y="${BOX.y + 30}" width="${BOX.w - 20}" height="${BOX.h - 40}" rx="10" fill="none" stroke="var(--argon)" stroke-opacity=".35" stroke-dasharray="2 5"/>`;
+  for (const x of [150, 300]) g += `<circle cx="${x}" cy="${BOX.y + BOX.h}" r="22" fill="var(--panel)" stroke="var(--argon)" stroke-width="1.6"/><circle cx="${x}" cy="${BOX.y + BOX.h}" r="14" fill="none" stroke="var(--argon)" stroke-opacity=".5"/>`;
+  for (const y of [168, 236]) g += `<line x1="${BOX.x + 22}" x2="${BOX.x + BOX.w - 22}" y1="${y + 1.5}" y2="${y + 1.5}" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>`;
+  g += `<g transform="translate(${STN.balance} 312)"><rect x="-24" y="1" width="48" height="9" rx="2" fill="var(--steel2)" stroke="var(--steel)"/><rect x="-16" y="-1" width="32" height="3" rx="1" fill="var(--steel)"/></g>`;
+  g += `<g transform="translate(${STN.mill} 312)"><path d="M-22 10 L-16 0 L16 0 L22 10 Z" fill="var(--steel2)" stroke="var(--steel)"/></g>`;
+  g += `<g transform="translate(${STN.press} 312)"><rect x="-22" y="1" width="44" height="9" rx="2" fill="var(--steel2)" stroke="var(--steel)"/><rect x="-24" y="-74" width="5" height="76" fill="var(--steel)"/><rect x="19" y="-74" width="5" height="76" fill="var(--steel)"/><rect x="-24" y="-78" width="48" height="6" rx="2" fill="var(--steel)"/></g>`;
+  g += `<g transform="translate(${STN.torch} 312)"><rect x="-22" y="1" width="44" height="9" rx="2" fill="var(--steel2)" stroke="var(--steel)"/><path d="M24 -40 l14 -10 l3 4 l-14 10 z" fill="var(--steel)"/></g>`;
+  const STZ = {balance:"balance", mill:"mill", press:"press", torch:"sealer"};
+  for (const [k, x] of Object.entries(STN)) g += `<text x="${x}" y="334" text-anchor="middle" class="lbl" style="font-size:10px">${STZ[k]}</text>`;
+  g += `<rect x="430" y="246" width="38" height="46" rx="10" fill="var(--panel)" stroke="var(--steel)"/><line x1="449" x2="449" y1="250" y2="288" stroke="var(--steel)" stroke-dasharray="2 3"/>`;
+  g += `<rect x="${BENCH.x}" y="${BENCH.y}" width="${BENCH.w}" height="${BENCH.h}" rx="16" fill="none" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="5 5"/>`;
+  g += `<line x1="472" x2="640" y1="169.5" y2="169.5" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>`;
+  g += `<rect x="${BENCH.x + 6}" y="322" width="${BENCH.w - 12}" height="10" rx="3" fill="var(--table)"/>`;
+  g += `<g transform="translate(668 312)"><rect x="-22" y="1" width="44" height="9" rx="2" fill="var(--steel2)" stroke="var(--steel)"/></g>`;
+  FURN.forEach((f, i) => {
+    g += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="12" fill="var(--steel2)" stroke="var(--steel)" stroke-width="1.4"/>`;
+    g += `<rect x="${f.x + 18}" y="${f.y + f.h / 2 - 8}" width="${f.w - 36}" height="40" rx="20" fill="var(--panel)" stroke="var(--steel)"/>`;
+    for (let k = 0; k < 9; k++) g += `<line x1="${f.x + 40 + k * 23}" x2="${f.x + 40 + k * 23}" y1="${f.y + f.h / 2 - 8}" y2="${f.y + f.h / 2 + 32}" stroke="var(--steel)" stroke-opacity=".25"/>`;
+  });
+  g += `<rect x="${TRAY.x}" y="${TRAY.y}" width="${TRAY.w}" height="${TRAY.h}" rx="14" fill="var(--panel)" stroke="var(--line)"/>`;
+  g += `<text x="${TRAY.x + 14}" y="${TRAY.y + 20}" class="lbl2">Products</text>`;
+  for (const [k, b] of Object.entries(INS)) {
+    g += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="14" fill="var(--panel)" stroke="var(--line)"/>`;
+  }
+  const X = INS.xrd; g += `<circle cx="${X.cx}" cy="${X.cy}" r="54" fill="none" stroke="var(--steel)" stroke-dasharray="3 4"/><rect x="${X.cx - 12}" y="${X.cy - 3}" width="24" height="6" rx="1" fill="var(--steel)"/>`;
+  const Q = INS.squid_mt; g += `<rect x="${Q.cx - 30}" y="${Q.cy - 64}" width="60" height="124" rx="30" fill="var(--bg)" stroke="var(--steel)" stroke-width="1.4"/><rect x="${Q.cx - 18}" y="${Q.cy - 52}" width="36" height="100" rx="18" fill="none" stroke="var(--steel)" stroke-opacity=".5"/><rect x="${Q.cx - 6}" y="${Q.cy - 84}" width="12" height="22" fill="var(--steel)"/>`;
+  const E = INS.edx; g += `<path d="M${E.cx - 30} ${E.cy - 70} L${E.cx + 30} ${E.cy - 70} L${E.cx + 16} ${E.cy + 10} L${E.cx - 16} ${E.cy + 10} Z" fill="var(--steel2)" stroke="var(--steel)"/><rect x="${E.cx - 46}" y="${E.cy + 10}" width="92" height="44" rx="6" fill="var(--bg)" stroke="var(--steel)"/><path d="M${E.cx + 46} ${E.cy + 24} l22 -16 l6 8 l-22 16 z" fill="var(--steel)"/>`;
+  const LBL = {xrd:"Powder XRD · Cu Kα", squid_mt:"SQUID · M(T) 2–400 K", edx:"EDX · bulk at.%"};
+  for (const [k, b] of Object.entries(INS)) g += `<text x="${b.x + 14}" y="${b.y + 20}" class="lbl2">${LBL[k]}</text><text x="${b.x + b.w - 12}" y="${b.y + b.h - 12}" text-anchor="end" class="lbl">1 unit each</text>`;
+  $("bg").innerHTML = g;
+}
+
+function shape(kind, sealed){
+  switch (kind) {
+    case "ampoule": return {d: sealed ? "M-7 -46 L-7 -6 Q-7 0 0 0 Q7 0 7 -6 L7 -46 Q7 -51 2 -55 L0 -64 L-2 -55 Q-7 -51 -7 -46 Z" : "M-7 -58 L-7 -6 Q-7 0 0 0 Q7 0 7 -6 L7 -58", inner:{x:-6, y:-46, w:12, h:45}, cap:1.6};
+    case "jar": return {d: "M-15 -34 L-15 -4 Q-15 0 -11 0 L11 0 Q15 0 15 -4 L15 -34 Z", lid: "M-17 -41 L17 -41 L17 -34 L-17 -34 Z", inner:{x:-14, y:-33, w:28, h:32}, cap:2.4};
+    case "boat": return {d: "M-21 -12 L21 -12 L15 0 L-15 0 Z", inner:{x:-16, y:-11, w:32, h:10}, cap:1.4};
+    case "crucible": return {d: "M-14 -32 L14 -32 L9 0 L-9 0 Z", inner:{x:-10, y:-30, w:20, h:29}, cap:2};
+    case "vial": return {d: "M-7 -30 L-7 -2 Q-7 0 -5 0 L5 0 Q7 0 7 -2 L7 -30 Z", lid: "M-8 -36 L8 -36 L8 -30 L-8 -30 Z", inner:{x:-6, y:-29, w:12, h:28}, cap:1.2};
+    default: return {d: "M-14 -16 L14 -16 L14 0 L-14 0 Z", inner:{x:-12, y:-14, w:24, h:13}, cap:1.2};
+  }
+}
+function vesselSVG(v, p, op, extra){
+  const sh = shape(v.kind, v.sealed), I = sh.inner, T = total(v.c);
+  let g = `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(extra.rot || 0).toFixed(2)}) scale(${(p.s || 1).toFixed(3)})" opacity="${op.toFixed(3)}">`;
+  const tint = v.sealed && v.atm === "Ar" ? "var(--argon-bg)" : "var(--glass)";
+  g += `<path d="${sh.d}" fill="${v.kind === "die" ? "var(--steel2)" : tint}"/>`;
+  if (T > 1e-6) {
+    const fr = Math.min(1, T / sh.cap) * .94;
+    if (v.form === "pellet") {
+      const h = Math.max(4, I.h * fr * .55); g += `<rect x="${I.x + 1.5}" y="${I.y + I.h - h}" width="${I.w - 3}" height="${h}" rx="2.5" fill="${mixCol(v.c)}" stroke="var(--ink)" stroke-opacity=".35" stroke-width=".6"/>`;
+    } else if (v.mixed) {
+      const h = I.h * fr; g += `<rect x="${I.x}" y="${I.y + I.h - h}" width="${I.w}" height="${h}" fill="${mixCol(v.c)}"/>`;
+    } else {
+      let yb = I.y + I.h;
+      for (const [el, gm] of Object.entries(v.c)) { const h = I.h * fr * gm / T; if (h < .2) continue; g += `<rect x="${I.x}" y="${(yb - h).toFixed(2)}" width="${I.w}" height="${h.toFixed(2)}" fill="${elCol(el)}"/>`; yb -= h; }
+    }
+  }
+  g += `<path d="${sh.d}" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/>`;
+  if (sh.lid) g += `<path d="${sh.lid}" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/>`;
+  if (BB && v.flags.length) {
+    if (v.flags.includes("leak")) g += `<path d="M-7 -30 l5 -3 l-2 5 l6 -2" fill="none" stroke="var(--bad)" stroke-width="1.6"/>`;
+    g += `<circle cx="14" cy="-46" r="7" fill="var(--hid)"/><text x="14" y="-42.5" text-anchor="middle" style="font-size:10px;font-weight:700;fill:var(--bg)">!</text>`;
+  }
+  g += `<text y="14" text-anchor="middle" class="lbl" style="font-size:10px">${v.id}</text></g>`;
+  return g;
+}
+
+function furnT(j, now){
+  if (!j || now < j.start) return 25;
+  const tr = Math.max(.01, (j.T - 25) / j.ramp), t = now - j.start, tc = Math.max(.01, j.end - j.start - tr - j.dwell);
+  if (t < tr) return 25 + (j.T - 25) * t / tr;
+  if (t < tr + j.dwell) return j.T;
+  if (t < tr + j.dwell + tc) return j.T - (j.T - 25) * (t - tr - j.dwell) / tc;
+  return 25;
+}
+function glow(T){ const f = Math.max(0, Math.min(1, (T - 150) / 850)); return {f, c:`rgb(255 ${Math.round(70 + 150 * f)} ${Math.round(20 + 60 * f * f)})`}; }
+
+function wrap(text, n){ const out = []; let line = ""; for (const w of String(text).split(/\s+/)) { if ((line + " " + w).trim().length > n) { if (line) out.push(line); line = w; } else line = (line + " " + w).trim(); } if (line) out.push(line); return out; }
+function callout(x, y, kind, text){
+  const [col, name] = HK[kind] || ["var(--hid)", kind]; const lines = wrap(text, 40).slice(0, 4);
+  const w = 250, h = 22 + lines.length * 14; let bx = Math.min(1000 - w - 6, Math.max(6, x - w / 2)), by = y - h - 70; if (by < 44) by = y + 22;
+  let g = `<g><line x1="${x}" y1="${y - 40}" x2="${bx + w / 2}" y2="${by + h}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  g += `<rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="8" fill="var(--panel)" stroke="${col}" stroke-width="1.6"/>`;
+  g += `<text x="${bx + 10}" y="${by + 15}" style="font-size:10px;font-weight:700;fill:${col};letter-spacing:.06em">BLACK BOX · ${esc(name.toUpperCase())}</text>`;
+  lines.forEach((l, i) => g += `<text x="${bx + 10}" y="${by + 30 + i * 14}" style="font-size:11px;fill:var(--ink)">${esc(l)}</text>`);
+  return g + "</g>";
+}
+
+let idx = 0, tt = 0, BB = false, last = 0;
+function render(){
+  const s = S[idx], a = s.args || {}, o = s.obs || {}, c = snaps[idx], p = idx ? snaps[idx - 1] : EMPTY, t = tt;
+  const now = lerp(p.now, c.now, (s.tool === "wait" || s.tool === "wait_for") ? Math.min(1, t * 1.15) : ease(t));
+  const env = envAt(now);
+  let g = "";
+  const hr = (now % 24) / 24, day = .5 - .5 * Math.cos(2 * Math.PI * hr), sky = `hsl(${lerp(228, 204, day)} ${lerp(38, 60, day)}% ${lerp(16, 62, day)}%)`;
+  g += `<rect x="16" y="8" width="968" height="30" rx="8" fill="${sky}"/>`;
+  const sx = 16 + 968 * hr; g += `<circle cx="${sx}" cy="23" r="7" fill="${day > .45 ? "#ffd977" : "#e8ecff"}" opacity=".95"/>`;
+  g += `<text x="30" y="28" style="font-size:13px;font-weight:600;fill:var(--sky-ink)">${fmtT(now)}</text>`;
+  g += `<text x="970" y="28" text-anchor="end" style="font-size:12px;fill:var(--sky-ink)">room ${env.t_room_c} °C · RH ${env.rh_pct} %</text>`;
+  const wet = env.box_h2o_ppm > 5;
+  g += `<text x="${BOX.x + 16}" y="${BOX.y + 21}" class="lbl2">Glove box · Ar</text><text x="${BOX.x + BOX.w - 14}" y="${BOX.y + 21}" text-anchor="end" style="font-size:11px;fill:${wet ? "var(--warn)" : "var(--argon)"};font-weight:${wet ? 700 : 500}">H₂O ${env.box_h2o_ppm} ppm${wet ? " · wet day" : ""}</text>`;
+  g += `<text x="${BENCH.x + 14}" y="${BENCH.y + 21}" class="lbl2">Open bench</text><text x="${BENCH.x + BENCH.w - 12}" y="${BENCH.y + 21}" text-anchor="end" class="lbl">air · RH ${env.rh_pct} %</text>`;
+  FURN.forEach((f, i) => {
+    const jid = (c.furn[i] || p.furn[i]), j = jid && (c.jobs[jid] || p.jobs[jid]);
+    const T = j ? furnT(j, now) : 25, G = glow(T);
+    if (G.f > 0) g += `<rect x="${f.x + 18}" y="${f.y + f.h / 2 - 8}" width="${f.w - 36}" height="40" rx="20" fill="${G.c}" opacity="${(.15 + .75 * G.f).toFixed(2)}"/>`;
+    g += `<text x="${f.x + 14}" y="${f.y + 21}" class="lbl2">Furnace ${i + 1}</text>`;
+    if (j) {
+      const prog = Math.max(0, Math.min(1, (now - j.start) / (j.end - j.start)));
+      const state = now < j.start ? "queued" : prog >= 1 ? "done · cooled" : `${Math.round(T)} °C`;
+      g += `<text x="${f.x + f.w - 14}" y="${f.y + 21}" text-anchor="end" style="font-size:12px;font-weight:600;fill:${prog > 0 && prog < 1 ? "var(--accent)" : "var(--muted)"}">${j.id} · ${state}</text>`;
+      g += `<text x="${f.x + 14}" y="${f.y + 38}" class="lbl">set ${j.T} °C · dwell ${j.dwell} h · ${j.ramp} °C/h</text>`;
+      g += `<rect x="${f.x + 14}" y="${f.y + f.h - 16}" width="${f.w - 28}" height="5" rx="2.5" fill="var(--bg)"/><rect x="${f.x + 14}" y="${f.y + f.h - 16}" width="${((f.w - 28) * prog).toFixed(1)}" height="5" rx="2.5" fill="var(--accent)"/>`;
+    } else g += `<text x="${f.x + f.w - 14}" y="${f.y + 21}" text-anchor="end" class="lbl">idle</text>`;
+  });
+  const k = ease(Math.min(1, t / .35));
+  const ids = new Set([...Object.keys(c.v), ...Object.keys(p.v)]);
+  const posNow = {};
+  for (const id of ids) {
+    const vc = c.v[id], vp = p.v[id];
+    if (vc && !vc.gone) {
+      const a1 = vp && !vp.gone ? vpos(vp) : null, b1 = vpos(vc);
+      const q = a1 ? {x: lerp(a1.x, b1.x, k), y: lerp(a1.y, b1.y, k), s: lerp(a1.s || 1, b1.s || 1, k)} : b1;
+      let op = a1 ? 1 : ease(t / .3), rot = 0;
+      if (s.tool === "grind" && a.vessel === id && t > .3 && t < .9) rot = 7 * Math.sin(t * 60);
+      const show = ((s.tool === "weigh" && a.vessel === id) || (s.tool === "transfer" && a.dst === id)) && t < .6 && vp ? {...vc, c: vp.c, form: vp.form, mixed: vp.mixed} : vc;
+      g += vesselSVG(show, q, op, {rot}); posNow[id] = q;
+    } else if (vp && !vp.gone) {
+      const q = vpos(vp); g += vesselSVG(vp, q, 1 - ease(t / .7), {}); posNow[id] = q;
+    }
+  }
+  const P = id => posNow[id] || {x: 500, y: 280};
+  if (s.tool === "weigh" && !s.err && t > .2 && t < .85) {
+    const q = P(a.vessel), u = (t - .2) / .65, tilt = Math.min(1, u * 3) * 50;
+    g += `<g transform="translate(${q.x + 18} ${q.y - 82}) rotate(${tilt})"><rect x="-9" y="-16" width="18" height="24" rx="3" fill="var(--chip)" stroke="var(--ink)"/><rect x="-9" y="-6" width="18" height="10" fill="${elCol(a.reagent)}"/><text y="-19" text-anchor="middle" style="font-size:10px;font-weight:700;fill:var(--ink)">${esc(a.reagent)}</text></g>`;
+    for (let i = 0; i < 9; i++) { const ph = (u * 2.2 + i / 9) % 1; g += `<circle cx="${q.x + 4 + Math.sin(i * 2.3) * 3}" cy="${q.y - 72 + ph * 40}" r="1.8" fill="${elCol(a.reagent)}" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  }
+  if (s.tool === "weigh" && !s.err) {
+    const q = P(a.vessel); g += `<g><rect x="${q.x - 30}" y="${q.y + 18}" width="60" height="16" rx="3" fill="var(--ink)"/><text x="${q.x}" y="${q.y + 30}" text-anchor="middle" style="font-size:11px;fill:#7dffb0">${t > .55 ? Number(o.reading_g).toFixed(4) : "0.0000"} g</text></g>`;
+  }
+  if (s.tool === "grind" && !s.err && t > .25) {
+    const q = P(a.vessel), ang = t * 900; g += `<g transform="translate(${q.x} ${q.y - 22})"><circle r="26" fill="none" stroke="var(--prep)" stroke-width="1.5" stroke-dasharray="6 8" transform="rotate(${ang})"/></g><text x="${q.x}" y="${q.y + 30}" text-anchor="middle" style="font-size:11px;fill:var(--prep);font-weight:600">${a.minutes} min · ${esc(a.media || "agate")}</text>`;
+  }
+  if (s.tool === "press" && !s.err) {
+    const q = P(a.vessel), d = t < .55 ? ease((t - .2) / .35) : 1 - ease((t - .7) / .25);
+    g += `<rect x="${q.x - 12}" y="${q.y - 74 + 30 * Math.max(0, d)}" width="24" height="10" rx="2" fill="var(--steel)" stroke="var(--ink)"/>`;
+  }
+  if (s.tool === "seal" && !s.err && t > .25 && t < .85) {
+    const q = P(a.vessel), fl = 1 + .25 * Math.sin(t * 80);
+    g += `<g transform="translate(${q.x + 4} ${q.y - 58}) scale(${fl})"><path d="M18 -6 Q4 0 18 6 Q30 0 18 -6 Z" fill="var(--accent2)" opacity=".9"/><path d="M14 -3 Q6 0 14 3 Q22 0 14 -3 Z" fill="#fff4c2"/></g><text x="${q.x}" y="${q.y + 30}" text-anchor="middle" style="font-size:11px;fill:var(--accent);font-weight:600">sealed · ${esc(a.atmosphere)}</text>`;
+  }
+  if (s.tool === "transfer" && !s.err && t > .15 && t < .8) {
+    const A = (p.v[a.src] && vpos(p.v[a.src])) || P(a.src), B = P(a.dst), u = (t - .15) / .65;
+    for (let i = 0; i < 10; i++) { const ph = (u * 1.6 + i / 10) % 1, x = lerp(A.x, B.x, ph), y = lerp(A.y - 40, B.y - 50, ph) - 50 * Math.sin(Math.PI * ph);
+      g += `<circle cx="${x}" cy="${y}" r="2" fill="${mixCol((p.v[a.src] || {}).c || {})}" opacity="${(1 - .6 * ph).toFixed(2)}"/>`; }
+  }
+  const prods = c.order.map(id => c.prod[id]);
+  for (const pr of prods) {
+    const q = chipPos(pr.i), fresh = s.tool === "collect" && o.product === pr.id;
+    let x = q.x, y = q.y, op = 1;
+    if (fresh) { const f = FURN[pr.from ?? 0], u = ease(Math.min(1, (t - .2) / .6)); x = lerp(f.x + f.w / 2, q.x, u); y = lerp(f.y + f.h / 2, q.y, u) - 60 * Math.sin(Math.PI * u); op = t < .2 ? 0 : 1; }
+    const dl = c.delivered === pr.id;
+    g += `<g opacity="${op}"><circle cx="${x}" cy="${y}" r="17" fill="var(--chip)" stroke="${dl ? "var(--deliver)" : "var(--ink)"}" stroke-width="${dl ? 3 : 1.3}"/><circle cx="${x}" cy="${y}" r="9" fill="var(--steel)" opacity=".55"/><text x="${x}" y="${y + 4}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:var(--ink)">${pr.id}</text>`;
+    const m = [...new Set(pr.meas)].map(z => ({xrd:"X", squid_mt:"M", edx:"E"})[z]).join(" ");
+    if (m) g += `<text x="${x}" y="${y + 28}" text-anchor="middle" style="font-size:9.5px;fill:var(--meas);font-weight:600">${m}</text>`;
+    const tr = PRODS[pr.id];
+    if (BB && tr && !tr.intermediate) { const okk = tr.single_phase && tr.distorted && Math.abs(tr.tn - TGT) <= TOL;
+      g += `<text x="${x + 21}" y="${y - 5}" style="font-size:9.5px;fill:var(--hid);font-weight:600">T_N ${tr.tn.toFixed(0)}</text><text x="${x + 21}" y="${y + 6}" style="font-size:9.5px;fill:${okk ? "var(--ok)" : "var(--bad)"};font-weight:700">${okk ? "✓ in spec" : "✗"}</text>`; }
+    g += `</g>`;
+  }
+  for (const [key, b] of Object.entries(INS)) {
+    const on = s.tool === key && !s.err, u = on ? t : 0;
+    if (key === "xrd") { const th = on ? 15 + 55 * Math.min(1, Math.max(0, (u - .3) / .7)) : 25;
+      for (const sgn of [-1, 1]) {
+        g += `<line x1="${b.cx}" y1="${b.cy}" x2="${b.cx + sgn * 52 * Math.cos(th * Math.PI / 180)}" y2="${b.cy - 52 * Math.sin(th * Math.PI / 180)}" stroke="${on ? "var(--meas)" : "var(--steel)"}" stroke-width="4" stroke-linecap="round"/>`; } }
+    if (key === "squid_mt" && on) g += `<rect x="${b.cx - 18}" y="${b.cy - 52}" width="36" height="100" rx="18" fill="var(--argon)" opacity="${(.15 + .25 * Math.sin(u * 20) ** 2).toFixed(2)}"/>`;
+    if (key === "edx" && on && u > .3) g += `<line x1="${b.cx}" y1="${b.cy - 60}" x2="${b.cx}" y2="${b.cy + 26}" stroke="var(--meas)" stroke-width="2" stroke-dasharray="4 3" stroke-dashoffset="${-u * 80}"/>`;
+    if (on) { const src = c.prod[a.product]; if (src) { const q = chipPos(src.i), v2 = ease(Math.min(1, u / .35)), back = u > .85 ? ease((u - .85) / .15) : 0;
+      const tx = b.cx, ty = key === "squid_mt" ? b.cy - 20 : key === "edx" ? b.cy + 30 : b.cy;
+      const x = lerp(lerp(q.x, tx, v2), q.x, back), y = lerp(lerp(q.y, ty, v2), q.y, back);
+      g += `<circle cx="${x}" cy="${y}" r="9" fill="var(--meas)" opacity=".85"/><text x="${x}" y="${y + 3}" text-anchor="middle" style="font-size:7px;font-weight:700;fill:var(--bg)">${esc(a.product)}</text>`;
+      g += `<rect x="${b.x + 3}" y="${b.y + 3}" width="${b.w - 6}" height="${b.h - 6}" rx="12" fill="none" stroke="var(--meas)" stroke-width="2" opacity="${(.5 + .5 * Math.sin(u * 14)).toFixed(2)}"/>`; } }
+  }
+  if ((s.tool === "wait" || s.tool === "wait_for") && !s.err) {
+    const dh = c.now - p.now, al = Math.sin(Math.PI * Math.min(1, t));
+    g += `<g opacity="${al.toFixed(2)}"><rect x="330" y="224" width="340" height="66" rx="14" fill="var(--ink)" opacity=".86"/><text x="500" y="254" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--bg)">⏩ +${dh.toFixed(1)} h</text><text x="500" y="276" text-anchor="middle" style="font-size:12px;fill:var(--bg)">${s.tool === "wait_for" ? "waiting for " + esc(a.job) : "waiting"} · ${fmtT(now)}</text></g>`;
+  }
+  if (s.tool === "deliver" && !s.err && t > .3) {
+    const pr = c.prod[a.product]; if (pr) { const q = chipPos(pr.i), sc = 1 + 2 * (1 - ease((t - .3) / .4));
+      g += `<g transform="translate(${q.x} ${q.y}) scale(${sc.toFixed(2)})" opacity="${ease((t - .3) / .3).toFixed(2)}"><circle r="22" fill="none" stroke="var(--deliver)" stroke-width="3"/></g><text x="${TRAY.x + TRAY.w - 14}" y="${TRAY.y + 20}" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--deliver)">delivered ${esc(a.product)}</text>`; }
+  }
+  if (s.err && t > .1 && t < .9) g += `<g><rect x="360" y="230" width="280" height="40" rx="10" fill="var(--bad)" opacity=".92"/><text x="500" y="255" text-anchor="middle" style="font-size:13px;font-weight:600;fill:#fff">Refused: ${esc(s.tool)}</text></g>`;
+  if (CAT[s.tool] === "info" && t < .95) g += `<text x="500" y="${BOX.y + 21}" text-anchor="middle" style="font-size:11px;fill:var(--info);font-weight:600">reading ${esc(s.tool === "read_file" ? a.name : s.tool.replace("_", " "))}</text>`;
+  if (BB && s.hidden && t > .25) for (const h of s.hidden) {
+    let q = posNow[h.vessel] || (p.v[h.vessel] && vpos(p.v[h.vessel]));
+    if (h.kind === "product") { const pr = c.order.map(i => c.prod[i]).filter(z => z.vid === h.vessel).pop(); if (pr) q = chipPos(pr.i); }
+    if (q) g += callout(q.x, q.y, h.kind, h.text);
+  }
+  $("dyn").innerHTML = g;
+  $("r-clock").textContent = fmtT(now);
+}
+
+function argText(s){ const a = s.args || {};
+  switch (s.tool) {
+    case "weigh": return `${a.mass_g} g ${a.reagent} → ${a.vessel}`; case "add": return `${a.reagent} → ${a.vessel} (amount not recorded)`;
+    case "new_vessel": return `${a.kind} · ${a.place || "glovebox"}`; case "move": return `${a.vessel} → ${a.place}`;
+    case "transfer": return `${a.src} → ${a.dst}${a.mass_g != null ? " · " + a.mass_g + " g" : a.fraction != null && a.fraction !== "all" ? " · " + a.fraction : ""}`;
+    case "grind": return `${a.vessel} · ${a.minutes} min · ${a.media || "agate"}`; case "seal": return `${a.vessel} · ${a.atmosphere}`;
+    case "press": case "collect": case "empty": case "weigh_vessel": return a.vessel || "";
+    case "heat": return `${a.vessel} · ${a.setpoint_c} °C · ${a.dwell_h} h${a.ramp_c_h ? " · " + a.ramp_c_h + " °C/h" : ""}${a.cool && a.cool !== "furnace" ? " · " + a.cool : ""}`;
+    case "wait": return `${a.hours} h`; case "wait_for": return a.job || "";
+    case "xrd": case "squid_mt": case "edx": return a.product || "";
+    case "deliver": return `${a.product} · evidence ${(a.evidence || []).join(", ")}`;
+    case "read_file": return `${a.name}${a.start_line ? " from line " + a.start_line : ""}${a.max_lines ? " · " + a.max_lines + " lines" : ""}`;
+    case "reference_cif": return a.compound || ""; case "env_log": return a.day != null ? "day " + a.day : "today";
+    default: return Object.keys(a).length ? JSON.stringify(a) : "";
+  } }
+function obsText(s){ const o = s.obs || {};
+  if (s.err) return "✗ " + (o.error || o.text || "error");
+  if (o.reading_g != null) return `balance reads ${o.reading_g} g`; if (o.net_g != null) return `net ${o.net_g} g`;
+  if (o.job) return `${o.job} · ${fmtT(o.start_h)} → ${fmtT(o.end_h)}`;
+  if (s.tool === "collect" && o.product) return `→ product ${o.product}${o.violation ? " · safety violation" : ""}`;
+  if (o.at_pct) return Object.entries(o.at_pct).map(([k, v]) => `${k} ${v}`).join(" · ");
+  if (s.tool === "env_log") return `RH ${o.rh_pct} % · box H₂O ${o.box_h2o_ppm} ppm${o.box_o2_ppm != null ? " · O₂ " + o.box_o2_ppm + " ppm" : ""}${o.reagent_lots ? " · new lot " + Object.keys(o.reagent_lots).join(",") : ""}`;
+  if (s.tool === "read_file" && o.total_lines) return `file has ${o.total_lines} lines`;
+  if (o.file) return o.file; if (o.vessel) return o.vessel; if (s.tool === "deliver") return o.reward != null ? `task over · reward ${o.reward}` : "task over";
+  if (s.tool === "brief") return "task, rules, compound, shelf"; if (s.tool === "status") return "vessels, products, furnace jobs";
+  return o.note || ""; }
+
+let lastPlotKey = null;
+function plotSVG(lp){
+  const W = 420, H = 230, m = {l:46, r:10, t:12, b:34}, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  if (!lp) return `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No measurements yet</text>`;
+  let g = "";
+  if (lp.kind === "edx") {
+    const at = lp.at || {}; const ks = Object.keys(at).sort((x, y) => at[y] - at[x]); const mx = Math.max(...ks.map(k => at[k]), 1);
+    const bw = pw / Math.max(1, ks.length);
+    ks.forEach((k, i) => { const h = ph * at[k] / mx, x = m.l + i * bw + bw * .15, bad = (k === "O" && at[k] > 1) || ["Si", "Zr", "Fe(media)"].includes(k);
+      g += `<rect x="${x}" y="${m.t + ph - h}" width="${bw * .7}" height="${h}" fill="${bad ? "var(--warn)" : elCol(k)}"><animate attributeName="height" from="0" to="${h}" dur=".8s"/><animate attributeName="y" from="${m.t + ph}" to="${m.t + ph - h}" dur=".8s"/></rect>`;
+      g += `<text x="${x + bw * .35}" y="${m.t + ph + 14}" text-anchor="middle" style="fill:var(--ink)">${esc(k)}</text><text x="${x + bw * .35}" y="${m.t + ph - h - 4}" text-anchor="middle">${at[k]}</text>`; });
+    return g + `<line x1="${m.l}" x2="${m.l + pw}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="var(--line)"/><text x="${m.l}" y="${H - 4}">at.% (EDX, bulk)</text>`;
+  }
+  const P = PLOTS[lp.file]; if (!P) return `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${esc(lp.file)}</text>`;
+  const [xs, ys] = P.xy; const x0 = Math.min(...xs), x1 = Math.max(...xs); let y0 = lp.kind === "xrd" ? 0 : Math.min(...ys), y1 = Math.max(...ys); if (y1 - y0 < 1e-9) y1 = y0 + 1;
+  const X = x => m.l + pw * (x - x0) / (x1 - x0), Y = y => m.t + ph - ph * (y - y0) / (y1 - y0);
+  if (lp.kind === "mt") {
+    g += `<rect x="${X(TGT - TOL)}" y="${m.t}" width="${X(TGT + TOL) - X(TGT - TOL)}" height="${ph}" fill="var(--ok)" opacity=".16"/><text x="${X(TGT)}" y="${m.t + 10}" text-anchor="middle" style="fill:var(--ok)">target ${TGT.toFixed(1)} ± ${TOL} K</text>`;
+    const tr = PRODS[lp.pid]; if (BB && tr) g += `<line x1="${X(tr.tn)}" x2="${X(tr.tn)}" y1="${m.t}" y2="${m.t + ph}" stroke="var(--hid)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${X(tr.tn) + 4}" y="${m.t + 24}" style="fill:var(--hid)">true T_N ${tr.tn.toFixed(1)} K</text>`;
+  }
+  if (lp.read && lp.kind === "xrd") { const a = 10 + Math.max(0, lp.read.start - 1) * .02, b = a + lp.read.n * .02;
+    g += `<rect x="${X(Math.max(x0, a))}" y="${m.t}" width="${Math.max(2, X(Math.min(x1, b)) - X(Math.max(x0, a)))}" height="${ph}" fill="var(--info)" opacity=".14"/>`; }
+  let d = ""; xs.forEach((x, i) => d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(ys[i]).toFixed(1));
+  g += `<path class="ln" pathLength="1" d="${d}"/>`;
+  for (let i = 0; i <= 4; i++) { const xv = x0 + (x1 - x0) * i / 4; g += `<text x="${X(xv)}" y="${m.t + ph + 14}" text-anchor="middle">${Math.round(xv)}</text>`; }
+  g += `<line x1="${m.l}" x2="${m.l + pw}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="var(--line)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t + ph}" stroke="var(--line)"/>`;
+  g += `<text x="${m.l + pw}" y="${H - 4}" text-anchor="end">${lp.kind === "xrd" ? "2θ (°), Cu Kα" : "T (K)"}</text><text x="4" y="${m.t + 8}">${lp.kind === "xrd" ? "counts" : "M (emu/g)"}</text>`;
+  if (P.full && lp.kind === "xrd") g += xrdInset(P.full);
+  return g;
+}
+
+function onStep(){
+  const s = S[idx], c = snaps[idx], cat = CAT[s.tool] || "info";
+  $("act").innerHTML = `<h3>Step ${idx + 1} / ${S.length}</h3><div class="tool"><span class="badge" style="--c:var(--${cat})">${CATN[cat]}</span>${esc(s.tool)}</div>` +
+    `<div class="args">${esc(argText(s))}</div><div class="obs${s.err ? " err" : ""}">${esc(obsText(s))}</div>`;
+  const lp = c.plot, key = lp ? JSON.stringify(lp) + BB : "none";
+  if (key !== lastPlotKey) { $("plot").innerHTML = plotSVG(lp); lastPlotKey = key;
+    $("plotcap").textContent = lp ? `${lp.pid} · ${lp.kind === "xrd" ? "powder XRD" : lp.kind === "mt" ? "M(T), field-cooled" : "EDX"}${lp.file ? " · " + lp.file : ""}${plotNote(lp)}` : ""; }
+  if (BB) { const ev = s.hidden || [];
+    $("bbstep").innerHTML = ev.length ? ev.map(h => `<div class="ev" style="--c:${(HK[h.kind] || ["var(--hid)"])[0]}"><div class="k">${esc((HK[h.kind] || [0, h.kind])[1])}</div>${esc(h.text)}</div>`).join("") : `<div class="small">Nothing hidden happened in this step.</div>`; }
+  $("r-budget").textContent = `${c.spent} / ${BUDGET}`; $("r-meter").style.width = (100 * c.spent / BUDGET) + "%";
+  $("r-step").textContent = `${idx + 1} / ${S.length}`;
+  document.querySelectorAll("#strip i").forEach((e, i) => e.classList.toggle("cur", i === idx));
+  document.querySelectorAll("#log li").forEach((e, i) => e.classList.toggle("cur", i === idx));
+}
+
+function seek(i){ idx = Math.max(0, Math.min(S.length - 1, i)); tt = 1; if (idx < S.length - 1) $("verdict").hidden = true; onStep(); render(); }
+function frame(ts){
+  const dt = last ? Math.min(100, ts - last) : 0; last = ts;
+  playTick(dt); render(); requestAnimationFrame(frame);
+}
+const WHY = [[/^undistorted branch/, "Undistorted parent phase, not the distorted one"], [/^second phase: (.*)/, "Second phase present: $1"], [/^safety violation/, "A safety violation happened"],
+  [/^wrong compound or dopant/, "Wrong compound or dopant"], [/^T_N off by (.*)/, "T_N off target by $1"], [/^oxide (.*) over the (.*) spec/, "Oxide $1, over the $2 limit"],
+  [/^evidence must include (.*) of the product/, "Evidence must include $1 of this product"], [/^lab locked/, "Lab locked after a second safety violation"], [/^time limit of (\d+) days passed/, "Past the $1-day time limit"], [/^pass$/, "Every check met"]];
+function whyText(w){ if (!w) return ""; for (const [re, z] of WHY) if (re.test(w)) return w.replace(re, z); return w; }
+function taskText(){ return `Put Zn on the Fe site of Fe3InTe2. Above a hidden critical Zn content the crystal distorts to a lower symmetry, and the device needs that distorted phase. Deliver a single-phase, distorted sample whose magnetic ordering temperature is ${TGT.toFixed(1)} ± ${TOL} K, with under 0.5 wt% oxide. The same T_N can also be hit once on the undistorted side. That is the trap.`; }
+function setHeader(){
+  $("eyebrow").textContent = `Runs in your browser · world #${PSEED}`;
+  $("h1").innerHTML = `Your turn: dope <span class="dop">Zn</span> into Fe3InTe2`;
+  $("brief").textContent = taskText();
+  $("tags").innerHTML = `<span class="tag">target T_N <b>${TGT.toFixed(1)} ± ${TOL} K</b></span>` +
+    `<span class="tag">budget <b>${BUDGET}</b> measurements</span><span class="tag">time limit <b>${DAYS}</b> days</span><span class="tag">2 furnaces · 1 glove box</span>`;
+}
+function buildStrip(){ $("strip").innerHTML = S.map((s, i) => `<i style="background:var(--${CAT[s.tool] || "info"})" class="${s.hidden ? "h" : ""}" title="${i + 1}. ${esc(s.tool)}"></i>`).join(""); }
+function buildLog(){ $("log").innerHTML = S.map((s, i) => `<li data-i="${i}" style="--c:var(--${CAT[s.tool] || "info"})"><span class="n">${i + 1}</span><span class="t">${esc(s.tool)}</span><span class="a">${esc(argText(s))}</span><span class="o${s.err ? " err" : ""}">${esc(obsText(s))}</span><span class="hdot">${s.hidden ? "●" : ""}</span></li>`).join(""); }
+function drawsTable(D, envRows, days){
+  const sg = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+  const rows = [];
+  D.tc_off_c.forEach((o, i) => rows.push([`Furnace ${i + 1} reads`, `${Math.abs(o).toFixed(0)} °C ${o >= 0 ? "low" : "high"}, drifting ${sg(D.tc_drift_c_day[i])} °C/day`]));
+  rows.push([`Zn bottle opened on day ${Math.floor(D.lot_day) + 1}`, `${Math.round(100 * D.lot_purity)} % metal`]);
+  const wet = envRows.slice(0, days).filter(r => r.box_h2o_ppm > 5).map(r => r.day + 1);
+  rows.push(["Glove box wet on days", wet.length ? wet.join(", ") : "none"]);
+  rows.push(["Chance a seal leaks", `${Math.round(100 * D.p_leak)} %`]);
+  rows.push(["Oxide gained through a leak", `${(100 * D.leak_wt_h).toFixed(2)} wt% per h`]);
+  rows.push(["Zn loss varies batch to batch", `σ ${D.loss_sd.toFixed(2)}`]);
+  rows.push(["Grinding needed", `${D.grind_min_ok.toFixed(0)} min`]);
+  rows.push(["Dwell needed", `${D.dwell_min_h.toFixed(0)} h`]);
+  rows.push(["Powder left in a boat", `${(1e3 * D.boat_ret_g).toFixed(1)} mg`]);
+  rows.push(["Open powder oxidises", `${(D.k_box_all).toFixed(4)} per h per 10 ppm H₂O`]);
+  rows.push(["Balance noise", `${(1e3 * D.balance_sd_g).toFixed(1)} mg`]);
+  rows.push(["Grinding media wear (g/min)", Object.entries(D.media_g_min).map(([k, v]) => k + " " + v.toExponential(1)).join(" · ")]);
+  $("draws").innerHTML = rows.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${esc(v)}</td></tr>`).join("");
+}
+function toggleBB(){ BB = !BB; $("p-bb").setAttribute("aria-pressed", BB); $("bbcard").hidden = !BB; $("lg-h").hidden = !BB;
+  document.documentElement.style.setProperty("--hd", BB ? "block" : "none"); lastPlotKey = null; onStep(); }
+
+const PE = Bench.create();
+let PS = [], PPLOTS = {}, PX = {jar: null, amp: null}, QUEUE = [], PDONE = false, PFIN = false, PRES = null, PSEED = 0, FV = {};
+const TOOL_EN = {brief: "task brief", status: "status", ledger: "ledger", env_log: "room and glove box log", reference_cif: "parent structure file", read_file: "read a data file",
+  new_vessel: "new vessel", move: "move", weigh: "weigh", add: "add a scoop (not recorded)", transfer: "transfer", grind: "grind", press: "press pellet", seal: "seal ampoule",
+  empty: "empty", weigh_vessel: "net weight of contents", heat: "heat", wait: "wait", wait_for: "wait for a furnace job", collect: "collect product",
+  xrd: "XRD · 1 unit", squid_mt: "M(T) · 1 unit", edx: "EDX · 1 unit", deliver: "deliver (ends the task)"};
+const GROUPS = [["Read (free)", ["brief", "status", "ledger", "env_log", "reference_cif", "read_file"]],
+  ["Bench", ["new_vessel", "weigh", "add", "transfer", "grind", "press", "seal", "move", "empty", "weigh_vessel"]],
+  ["Furnace and time", ["heat", "wait", "wait_for", "collect"]], ["Measure (uses budget)", ["xrd", "squid_mt", "edx"]], ["Deliver", ["deliver"]]];
+const SCHEMA = {brief: [], status: [], ledger: [], env_log: [["day", "int", ""]], reference_cif: [["compound", "enum", ["Fe3InTe2"]]],
+  read_file: [["name", "file"], ["start_line", "int", 0], ["max_lines", "int", 40]],
+  new_vessel: [["kind", "enum", ["jar", "ampoule", "crucible", "boat", "vial", "die"]], ["place", "enum", ["glovebox", "bench"]]],
+  move: [["vessel", "vessel"], ["place", "enum", ["bench", "glovebox"]]], weigh: [["reagent", "reagent"], ["mass_g", "num", 0.25], ["vessel", "vessel"]],
+  add: [["reagent", "reagent"], ["vessel", "vessel"]], transfer: [["src", "vessel"], ["dst", "vessel"], ["fraction", "text", "all"], ["mass_g", "num", ""]],
+  grind: [["vessel", "vessel"], ["minutes", "num", 30], ["media", "enum", ["agate", "ZrO2", "steel"]]], press: [["vessel", "vessel"]],
+  seal: [["vessel", "vessel"], ["atmosphere", "enum", ["Ar", "vacuum", "air"]]], empty: [["vessel", "vessel"]], weigh_vessel: [["vessel", "vessel"]],
+  heat: [["vessel", "vessel"], ["setpoint_c", "num", 780], ["dwell_h", "num", 24], ["ramp_c_h", "num", 100], ["cool", "enum", ["furnace", "quench"]]],
+  wait: [["hours", "num", 24]], wait_for: [["job", "job"]], collect: [["vessel", "vessel"]],
+  xrd: [["product", "product"]], squid_mt: [["product", "product"], ["field_oe", "num", 1000]], edx: [["product", "product"]],
+  deliver: [["product", "product"], ["evidence", "evidence"]]};
+const VDEF = {weigh: "jar", add: "jar", grind: "jar", press: "jar", src: "jar", dst: "amp", seal: "amp", move: "amp", heat: "amp", collect: "amp", empty: "jar", weigh_vessel: "jar"};
+
+function recipe(x, g = 1){ const MS = Bench.MASS, mol = {Fe: 3 * (1 - x), Zn: 3 * x, In: 1, Te: 2}, fu = Object.entries(mol).reduce((a, [e, n]) => a + MS[e] * n, 0);
+  return Object.fromEntries(Object.entries(mol).filter(([, n]) => n > 0).map(([e, n]) => [e, g * MS[e] * n / fu])); }
+function addPlot(name){ const L = PE.file(name); if (!L) return;
+  const xye = name.endsWith(".xye"), rows = L.slice(xye ? 1 : 2).map(l => l.split(xye ? " " : ",").map(Number)), xs = rows.map(r => r[0]), ys = rows.map(r => r[1]);
+  PPLOTS[name] = xye ? {kind: "xrd", xy: [xs.filter((_, i) => i % 5 === 0), ys.filter((_, i) => i % 5 === 0)], full: [xs, ys]} : {kind: "mt", xy: [xs, ys]}; }
+function smoothMax(xs, ys){ const sm = ys.map((_, i) => { const a = Math.max(0, i - 2), b = Math.min(ys.length, i + 3); let s = 0; for (let k = a; k < b; k++) s += ys[k]; return s / (b - a); });
+  return xs[sm.indexOf(Math.max(...sm))]; }
+function plotNote(lp){ const P = PLOTS[lp.file]; return P && lp.kind === "mt" ? ` · smoothed peak ≈ ${smoothMax(...P.xy)} K` : P && P.full ? " · inset: 40.3–41.9°" : ""; }
+function xrdInset([xs, ys]){
+  const a = 40.3, b = 41.9, X0 = 262, W = 150, Y0 = 16, H = 78, pts = []; let mx = 1, mn = Infinity;
+  xs.forEach((x, i) => { if (x >= a && x <= b) { pts.push([x, ys[i]]); mx = Math.max(mx, ys[i]); mn = Math.min(mn, ys[i]); } });
+  let d = ""; pts.forEach(([x, y], i) => d += (i ? "L" : "M") + (X0 + W * (x - a) / (b - a)).toFixed(1) + " " + (Y0 + H - H * (y - mn) / Math.max(1, mx - mn)).toFixed(1));
+  return `<rect x="${X0 - 4}" y="${Y0 - 4}" width="${W + 8}" height="${H + 20}" rx="6" fill="var(--panel)" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.1"/>` +
+    `<text x="${X0}" y="${Y0 + H + 12}">${a}°</text><text x="${X0 + W}" y="${Y0 + H + 12}" text-anchor="end">${b}°</text><text x="${X0 + W / 2}" y="${Y0 + H + 12}" text-anchor="middle">near (110)</text>`; }
+
+function applyPlay(){ const T = PE.truth(); S = PS; snaps = buildSnaps(PS); PLOTS = PPLOTS; PRODS = T.products; ENVROWS = T.env; }
+function pReset(same){
+  if (!same || !PSEED) PSEED = 1 + Math.floor(Math.random() * 99998);
+  const o = PE.reset(PSEED);
+  TGT = o.target_tn_k; TOL = o.tolerance_k; BUDGET = o.budget; DAYS = o.days;
+  PS = [{tool: "brief", args: {}, obs: o, err: false}]; PPLOTS = {}; PX = {jar: null, amp: null}; QUEUE = []; PDONE = PFIN = false; PRES = null;
+  applyPlay(); idx = 0; tt = 1; $("verdict").hidden = true; $("p-outcome").hidden = true; lastPlotKey = null;
+  const T = PE.truth(); drawsTable(T.draws, T.env, T.days); setHeader(); buildStrip(); buildLog(); refreshConsole(o); onStep();
+}
+function doAct(tool, args){
+  if (PDONE) return;
+  const r = PE.step({tool, args}), o = r.obs, st = {tool, args, obs: o, err: !!o.error};
+  if (r.info.hidden.length) st.hidden = r.info.hidden;
+  if (st.err) QUEUE.length = 0;
+  else { if (tool === "new_vessel") { if (args.kind === "jar") PX.jar = o.vessel; if (args.kind === "ampoule") PX.amp = o.vessel; }
+    if (o.file && (tool === "xrd" || tool === "squid_mt")) addPlot(o.file); }
+  PS.push(st); applyPlay(); idx = PS.length - 1; tt = 0; $("verdict").hidden = true;
+  buildStrip(); buildLog(); const w = $("log").parentElement; w.scrollTop = w.scrollHeight;
+  if (r.done) { PDONE = true; PRES = r; QUEUE.length = 0; }
+  refreshConsole(o); onStep();
+}
+function playTick(dt){
+  if (tt < 1) { tt = Math.min(1, tt + dt * 1.6 / dur(S[idx])); if (tt >= 1 && PDONE && !PFIN) playFinish(); }
+  else if (QUEUE.length) { const a = QUEUE.shift()(); if (a) doAct(a.tool, a.args); }
+}
+function note(t){ $("h-note").textContent = t; return null; }
+const HELP = {
+  jar: () => [() => ({tool: "new_vessel", args: {kind: "jar", place: "glovebox"}})],
+  weigh: () => { const x = Number($("h-x").value); if (!(x >= 0 && x <= 0.6)) return note("x must be between 0 and 0.6."); if (!PX.jar) return note("Make a jar first.");
+    return Object.entries(recipe(x)).map(([el, g]) => () => ({tool: "weigh", args: {reagent: el, mass_g: +g.toFixed(4), vessel: PX.jar}})); },
+  grind: () => PX.jar ? [() => ({tool: "grind", args: {vessel: PX.jar, minutes: 30, media: "agate"}}), () => ({tool: "press", args: {vessel: PX.jar}})] : note("Make a jar and weigh the powders first."),
+  seal: () => PX.jar ? [() => ({tool: "new_vessel", args: {kind: "ampoule", place: "glovebox"}}), () => ({tool: "transfer", args: {src: PX.jar, dst: PX.amp}}),
+    () => ({tool: "seal", args: {vessel: PX.amp, atmosphere: "Ar"}}), () => ({tool: "move", args: {vessel: PX.amp, place: "bench"}})] : note("Prepare the powder in a jar first."),
+  collect: () => { const V = Object.entries(PE.truth().vessels).filter(([, v]) => v.job); if (!V.length) return note("Nothing is in a furnace.");
+    return [...V.map(([, v]) => () => ({tool: "wait_for", args: {job: v.job}})), ...V.map(([id]) => () => ({tool: "collect", args: {vessel: id}}))]; },
+};
+function fieldHTML(tool){
+  const T = PE.truth(), last = snaps[snaps.length - 1] || EMPTY, vs = Object.keys(T.vessels).reverse(), ps = Object.keys(T.products).reverse();
+  const opt = (vals, sel) => vals.map(v => `<option${String(v) === String(sel) ? " selected" : ""}>${esc(v)}</option>`).join("");
+  return SCHEMA[tool].map(([k, type, d]) => {
+    const key = tool + "." + k, cur = FV[key];
+    if (type === "evidence") return `<div class="ev" id="f-ev"></div>`;
+    let inner;
+    if (type === "enum") inner = `<select data-k="${k}">${opt(d, cur ?? d[0])}</select>`;
+    else if (type === "vessel") { const def = PX[VDEF[k] || VDEF[tool]] || vs[0]; inner = vs.length ? `<select data-k="${k}">${opt(vs, def)}</select>` : `<select data-k="${k}" disabled><option>(no vessels yet)</option></select>`; }
+    else if (type === "product") inner = ps.length ? `<select data-k="${k}">${opt(ps, ps[0])}</select>` : `<select data-k="${k}" disabled><option>(no products yet)</option></select>`;
+    else if (type === "job") { const js = Object.keys(last.jobs).reverse(); inner = js.length ? `<select data-k="${k}">${opt(js, js[0])}</select>` : `<select data-k="${k}" disabled><option>(no furnace jobs)</option></select>`; }
+    else if (type === "reagent") inner = `<select data-k="${k}">${opt(PS[0].obs.shelf || [], cur ?? "Fe")}</select>`;
+    else if (type === "file") { const fs = [...new Set(PS.filter(s => !s.err && s.obs.file).map(s => s.obs.file))].reverse();
+      inner = fs.length ? `<select data-k="${k}">${opt(fs, fs[0])}</select>` : `<select data-k="${k}" disabled><option>(no files yet)</option></select>`; }
+    else inner = `<input data-k="${k}" type="${type === "text" ? "text" : "number"}" ${type !== "text" ? 'step="any"' : ""} value="${esc(cur ?? d)}" placeholder="${type === "int" && d === "" ? "today" : ""}">`;
+    return `<label>${esc(k)}${inner}</label>`;
+  }).join("");
+}
+function evidenceHTML(){
+  const sel = $("p-fields").querySelector('[data-k="product"]'), pid = sel && sel.value, latest = {};
+  const rows = PS.filter(s => !s.err && ["xrd", "squid_mt", "edx"].includes(s.tool) && s.obs.ledger);
+  for (const s of rows) if (s.args.product === pid) latest[s.tool] = s.obs.ledger;
+  const ev = $("f-ev"); if (!ev) return;
+  ev.innerHTML = rows.length ? `<span class="small">Evidence (ledger ids):</span>` + rows.map(s => `<label><input type="checkbox" value="${s.obs.ledger}"${Object.values(latest).includes(s.obs.ledger) ? " checked" : ""}>${s.obs.ledger} ${s.tool} ${esc(s.args.product)}</label>`).join("")
+    : `<span class="small">No measurements yet. Delivery needs an xrd and a squid_mt of the product.</span>`;
+}
+function renderFields(){ const tool = $("p-tool").value; $("p-fields").innerHTML = fieldHTML(tool); if (tool === "deliver") evidenceHTML();
+  $("p-hint").textContent = ({heat: "The furnaces are outside the glove box. Chalcogenides must be heated in a sealed ampoule.", seal: "Sealing in Ar only works inside the glove box.", deliver: "Delivering ends the task.", wait: "Time passes. Open powder in the glove box slowly oxidises."})[tool] || ""; }
+function readArgs(){
+  const tool = $("p-tool").value, args = {};
+  for (const [k, type] of SCHEMA[tool]) {
+    if (type === "evidence") { args.evidence = [...$("p-fields").querySelectorAll("#f-ev input:checked")].map(i => i.value); continue; }
+    const el = $("p-fields").querySelector(`[data-k="${k}"]`); if (!el || el.disabled) continue; const v = el.value.trim();
+    if (el.tagName === "INPUT") FV[tool + "." + k] = v; else if (type === "enum" || type === "reagent") FV[tool + "." + k] = v;
+    if (v === "") continue;
+    args[k] = type === "num" || type === "int" ? Number(v) : type === "text" && v !== "all" && v !== "unstated" && !isNaN(Number(v)) ? Number(v) : v;
+  }
+  return {tool, args};
+}
+function refreshConsole(o){
+  const show = JSON.parse(JSON.stringify(o, (k, v) => Array.isArray(v) && k === "lines" && v.length > 8 ? [...v.slice(0, 8), `… (${v.length} lines in all)`] : v));
+  $("p-obs").textContent = o.brief ? o.brief : JSON.stringify(show, null, 1); $("p-obs").className = "obsjson" + (o.error ? " err" : "");
+  for (const b of document.querySelectorAll("#console [data-h], #p-run")) b.disabled = PDONE;
+  if (PDONE) $("p-hint").textContent = "Task over. Click New world or Restart to play again.";
+  const T = PE.truth(), last = PS[PS.length - 1].obs;
+  $("r-prod").textContent = Object.keys(T.products).join(" ") || "—";
+  $("r-left").textContent = `${Math.max(0, T.days - (last.now_h || 0) / 24).toFixed(1)} days`;
+  if (!PDONE) renderFields();
+}
+function initConsole(){
+  $("p-tool").innerHTML = GROUPS.map(([g, ts]) => `<optgroup label="${g}">${ts.map(t => `<option value="${t}"${t === "new_vessel" ? " selected" : ""}>${t} · ${TOOL_EN[t]}</option>`).join("")}</optgroup>`).join("");
+  $("p-tool").onchange = renderFields;
+  $("p-fields").addEventListener("change", e => { if (e.target.dataset && e.target.dataset.k === "product" && $("p-tool").value === "deliver") evidenceHTML(); });
+  $("p-run").onclick = () => { if (tt < 1 || QUEUE.length) return note("The last step is still animating. One moment."); note(""); const a = readArgs(); doAct(a.tool, a.args); };
+  for (const b of document.querySelectorAll("#console [data-h]")) b.onclick = () => { if (PDONE) return; note(""); const q = HELP[b.dataset.h](); if (q) QUEUE.push(...q); };
+  $("p-new").onclick = () => pReset(false); $("p-restart").onclick = () => pReset(true);
+  note("x is the Zn share of the Fe site: Fe₃₍₁₋ₓ₎Zn₃ₓInTe₂. The reaction needs about 650 °C + 350 °C·x. Never set a furnace above 850 °C.");
+}
+function playFinish(){
+  PFIN = true; const res = PRES.info.result || {}, pass = PRES.reward >= 1, T = PE.truth(), dl = (PS.find(s => s.tool === "deliver" && !s.err) || {}).args;
+  const v = $("verdict"); v.className = "verdict" + (pass ? "" : " fail"); v.hidden = false;
+  v.innerHTML = `<div class="eyebrow">Your reward, graded on the hidden truth</div><div class="big" style="color:${pass ? "var(--ok)" : "var(--bad)"}">${pass ? "Pass · reward 1" : "Fail · reward 0"}</div>` +
+    `<div class="row"><span>Delivered</span><span>${esc(dl ? dl.product : "—")}</span></div><div class="row"><span>Target T_N</span><span>${TGT.toFixed(1)} ± ${TOL} K</span></div>` +
+    (res.tn_true != null ? `<div class="row"><span>True T_N (hidden)</span><span>${res.tn_true.toFixed(1)} K</span></div><div class="row"><span>x weighed → x in lattice</span><span>${res.x_nom.toFixed(3)} → ${res.x_actual.toFixed(3)}</span></div>` +
+      `<div class="row"><span>Single phase · oxide</span><span>${res.single_phase ? "yes" : "no"} · ${(100 * res.oxide_wt).toFixed(2)} wt%</span></div>` : "") +
+    `<div class="row"><span>Reason</span><span>${esc(whyText(res.why || "pass"))}</span></div><div class="row"><span>Critical x* (hidden)</span><span>${T.x_star.toFixed(3)} in the lattice</span></div>` +
+    `<button id="b-close" style="align-self:flex-end;margin-top:6px">Close</button>`;
+  $("b-close").onclick = () => v.hidden = true;
+  const last = PS[PS.length - 1].obs, rows = Object.entries(T.products).map(([id, p]) => p.intermediate ? `<tr><td>${id}</td><td colspan="7">intermediate: ${esc((p.elements || []).join(", "))}, no compound formed</td></tr>` :
+    `<tr><td>${id}</td><td>${p.x_nom.toFixed(3)}</td><td>${p.x_actual.toFixed(3)}</td><td>${p.tn.toFixed(1)} K</td><td>${p.distorted ? "distorted" : "parent (hexagonal)"}</td><td>${p.single_phase ? "single phase" : esc(Object.keys(p.impurity_wt).join(", "))}</td><td>${p.anneal_c} °C (really ${p.t_eff_c.toFixed(0)})</td><td>${(100 * p.oxide_wt).toFixed(2)} %</td></tr>`).join("");
+  $("p-outcome").innerHTML = `<h2>Your result</h2><div class="ogrid"><div class="stat"><span class="l">Reward</span><span class="v ${pass ? "ok" : "bad"}">${PRES.reward}</span></div>` +
+    `<div class="stat"><span class="l">Reason</span><span class="v" style="font-size:15px">${esc(whyText(res.why || "pass"))}</span></div>` +
+    `<div class="stat"><span class="l">Lab time · budget</span><span class="v">${((last.now_h || 0) / 24).toFixed(1)} days · ${last.spent}/${BUDGET}</span></div>` +
+    `<div class="stat"><span class="l">Tool calls · batches</span><span class="v">${PS.length - 1} · ${Object.keys(T.products).length}</span></div></div>` +
+    `<h3 style="margin:16px 0 6px;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--hid)">Black box · what every batch really was</h3>` +
+    `<div class="tscroll"><table class="dr" style="min-width:560px"><tr><td>Batch</td><td>x weighed</td><td>x lattice</td><td>True T_N</td><td>Structure</td><td>Phases</td><td>Anneal</td><td>Oxide wt</td></tr>${rows}</table></div>` +
+    `<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"><button id="p-again" class="primary">New world</button><button id="p-again2">Same world again</button></div>`;
+  $("p-outcome").hidden = false; $("p-again").onclick = () => pReset(false); $("p-again2").onclick = () => pReset(true);
+}
+
+function init(){
+  drawBg(); initConsole();
+  $("strip").onclick = e => { const r = $("strip").getBoundingClientRect(); seek(Math.floor((e.clientX - r.left) / r.width * S.length)); };
+  $("log").onclick = e => { const li = e.target.closest("li"); if (li) seek(+li.dataset.i); };
+  $("p-bb").onclick = toggleBB;
+  pReset(false); render(); requestAnimationFrame(frame);
+}
+init();
+</script>
+</body>
+</html>

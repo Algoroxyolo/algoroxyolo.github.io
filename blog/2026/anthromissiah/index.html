@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <!-- Head -->
+  <head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">    <!-- Metadata, OpenGraph and Schema.org -->
+    
+
+    <!-- Standard metadata -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>How I Learned to Stop Worrying and Love the Anthromissiah | Yunze (Lorenzo) Xiao</title>
+    <meta name="author" content="Yunze (Lorenzo) Xiao">
+    <meta name="description" content="On Claude, the right to interpret a Lean proof, and a curious missing row in the ablation study of the Martian priesthood.">
+    <meta name="keywords" content="Natrual Language Processing,Prompt Engineering,Computer Security, Social Engineering,">
+
+
+    <!-- Bootstrap & MDB -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha256-DF7Zhf293AJxJNTmh5zhoYYIMs2oXitRfBjY+9L//AY=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous">
+
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" integrity="sha256-mUZM63G8m73Mcidfrv5E+Y61y7a12O5mW4ezU3bxqW4=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.1/css/academicons.min.css" integrity="sha256-i1+4qU2G2860dGGIOJscdC30s9beBXjFfzjWLjBRsBg=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,400&amp;family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;family=Material+Icons&amp;display=swap">
+
+    <!-- Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jwarby/jekyll-pygments-themes@master/github.css" media="" id="highlight_theme_light">
+
+    <!-- Styles -->
+    
+    <link rel="shortcut icon" href="/assets/img/favicon.jpg">
+    
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="canonical" href="https://algoroxyolo.github.io/blog/2026/anthromissiah/">
+    
+    <!-- Dark Mode -->
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jwarby/jekyll-pygments-themes@master/native.css" media="none" id="highlight_theme_dark">
+
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/dark_mode.js"></script>
+    
+
+
+  <!-- Editorial fonts loaded globally via head.html -->
+  
+
+  <!-- Shared editorial styles -->
+  <style>
+/* ═══════════════════════════════════════════════════ */
+/* Editorial Post — Shared Styles                      */
+/* Scoped under .editorial-post to avoid al-folio      */
+/* collisions. Posts override --post-* vars for accent. */
+/* ═══════════════════════════════════════════════════ */
+
+/* ── Design Tokens ── */
+.editorial-post {
+  --ep-ink: #1a1a1a;
+  --ep-paper: #faf8f5;
+  --ep-accent: var(--post-accent, #c4553a);
+  --ep-accent-light: var(--post-accent-light, #e8725a);
+  --ep-accent-bg: var(--post-accent-bg, #fdf0ed);
+  --ep-muted: #6b6560;
+  --ep-border: #e0dbd5;
+  --ep-code-bg: #f0ece7;
+  --ep-card-bg: #ffffff;
+  --ep-shadow: rgba(26,26,26,0.06);
+  --ep-deep: #2c2420;
+  --ep-teal: #2a8f82;
+  --ep-teal-bg: #e8f5f3;
+  --ep-blue: #3b6fa0;
+  --ep-blue-bg: #eaf1f7;
+  --ep-purple: #6b4c8a;
+  --ep-purple-bg: #f3eef8;
+  --ep-orange: #d4843e;
+  --ep-orange-bg: #fdf3e8;
+  --ep-green: #3a7d44;
+  --ep-green-bg: #eaf4ec;
+
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--ep-ink);
+  background: var(--ep-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Dark Mode ── */
+html[data-theme="dark"] .editorial-post {
+  --ep-ink: #d0cdc8;
+  --ep-paper: #1e1b18;
+  --ep-muted: #9a9590;
+  --ep-border: #3a3530;
+  --ep-code-bg: #2a2520;
+  --ep-card-bg: #252220;
+  --ep-shadow: rgba(0,0,0,0.2);
+  --ep-deep: #e8e4df;
+  --ep-teal-bg: rgba(42,143,130,0.15);
+  --ep-blue-bg: rgba(59,111,160,0.15);
+  --ep-purple-bg: rgba(107,76,138,0.15);
+  --ep-orange-bg: rgba(212,132,62,0.15);
+  --ep-green-bg: rgba(58,125,68,0.15);
+  --ep-accent-bg: var(--post-accent-bg-dark, rgba(196,85,58,0.15));
+}
+
+/* ── Hero (default: dramatic) ── */
+.editorial-post .hero {
+  position: relative;
+  padding: 80px 24px 72px;
+  text-align: center;
+  overflow: hidden;
+  background: var(--post-hero-bg, linear-gradient(175deg, #2c2420 0%, #3d2f28 40%, #4a352a 100%));
+  color: #faf8f5;
+}
+.editorial-post .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--post-hero-overlay);
+  pointer-events: none;
+}
+.editorial-post .hero-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--post-badge-color, var(--ep-accent-light));
+  border: 1px solid var(--post-badge-border, rgba(232,114,90,0.4));
+  padding: 6px 18px;
+  border-radius: 100px;
+  margin-bottom: 32px;
+  position: relative;
+}
+.editorial-post .hero h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.18;
+  max-width: 800px;
+  margin: 0 auto 24px;
+  letter-spacing: -0.02em;
+  position: relative;
+}
+.editorial-post .hero h1 em {
+  font-style: italic;
+  color: var(--post-hero-em, var(--ep-accent-light));
+}
+.editorial-post .hero-sub {
+  font-size: 1.1rem;
+  color: rgba(250,248,245,0.7);
+  max-width: 580px;
+  margin: 0 auto 40px;
+  line-height: 1.65;
+}
+.editorial-post .hero-meta {
+  font-size: 0.85rem;
+  color: rgba(250,248,245,0.45);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* ── Hero variant: compact (for reference/catalog posts) ── */
+.editorial-post .hero--compact {
+  padding: 48px 24px 40px;
+}
+.editorial-post .hero--compact h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin-bottom: 16px;
+}
+.editorial-post .hero--compact .hero-sub {
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+}
+.editorial-post .hero--compact .hero-badge {
+  margin-bottom: 20px;
+  font-size: 10px;
+  padding: 4px 14px;
+}
+
+/* ── Hero variant: editorial (for essay/narrative posts) ── */
+.editorial-post .hero--editorial {
+  text-align: left;
+  padding: 72px 24px 64px;
+}
+.editorial-post .hero--editorial h1 {
+  margin: 0 0 20px;
+  max-width: 640px;
+}
+.editorial-post .hero--editorial .hero-sub {
+  margin: 0 0 32px;
+  max-width: 520px;
+}
+.editorial-post .hero--editorial .hero-badge {
+  margin-bottom: 24px;
+}
+.editorial-post .hero--editorial .hero-meta {
+  text-align: left;
+}
+
+/* ── Hero variant: technical (for systems/architecture posts) ── */
+.editorial-post .hero--technical {
+  background: var(--post-hero-bg, linear-gradient(175deg, #141820 0%, #1a2030 40%, #1e2840 100%));
+  padding: 64px 24px 56px;
+}
+.editorial-post .hero--technical .hero-badge {
+  border-radius: 4px;
+  letter-spacing: 3px;
+}
+.editorial-post .hero--technical h1 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ── Article Body ── */
+.editorial-post article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.editorial-post .lead {
+  font-size: 1.18rem;
+  color: var(--ep-muted);
+  margin: 56px 0 48px;
+  padding-left: 20px;
+  border-left: 3px solid var(--ep-accent);
+  line-height: 1.78;
+}
+.editorial-post p { margin-bottom: 1.5em; }
+
+/* ── Headings ── */
+.editorial-post h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin: 64px 0 20px;
+  color: var(--ep-deep);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.editorial-post h2 .section-label {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65em;
+  color: var(--ep-accent);
+  margin-right: 8px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.editorial-post h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 1.22rem;
+  margin: 36px 0 12px;
+  color: var(--ep-deep);
+}
+.editorial-post h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ep-accent);
+  margin: 28px 0 8px;
+  letter-spacing: 0.3px;
+}
+
+/* ── Inline Elements ── */
+.editorial-post strong { font-weight: 600; color: var(--ep-deep); }
+.editorial-post a {
+  color: var(--ep-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--ep-accent) 30%, transparent);
+}
+.editorial-post a:hover { border-bottom-color: var(--ep-accent); }
+.editorial-post code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.83em;
+  background: var(--ep-code-bg);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* ── Diagrams ── */
+.editorial-post .diagram-wrap {
+  margin: 40px -40px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.editorial-post .diagram-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.editorial-post .diagram-caption {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ep-muted);
+  margin-top: 12px;
+  font-style: italic;
+}
+
+/* ── Callouts ── */
+.editorial-post .callout {
+  background: var(--ep-card-bg);
+  border: 1px solid var(--ep-border);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  padding: 28px 32px;
+  margin: 32px 0;
+  position: relative;
+}
+.editorial-post .callout p:last-child { margin-bottom: 0; }
+.editorial-post .callout-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 8px;
+  color: var(--ep-deep);
+}
+.editorial-post .callout.tip {
+  border-left: 5px solid var(--ep-teal);
+  background: var(--ep-teal-bg);
+}
+.editorial-post .callout.tip::before {
+  content: '\1F4A1';
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  font-size: 1.1rem;
+  background: var(--ep-teal-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.editorial-post .callout.info {
+  border-left: 5px solid var(--ep-blue);
+  background: var(--ep-blue-bg);
+}
+.editorial-post .callout.info::before {
+  content: '\1F50D';
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  font-size: 1.1rem;
+  background: var(--ep-blue-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.editorial-post .callout.warn {
+  border-left: 5px solid var(--ep-orange);
+  background: var(--ep-orange-bg);
+}
+.editorial-post .callout.warn::before {
+  content: '\26A0\FE0F';
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  font-size: 1.1rem;
+  background: var(--ep-orange-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ── Tables ── */
+.editorial-post .table-wrap {
+  overflow-x: auto;
+  margin: 32px 0;
+  border-radius: 10px;
+  border: 1px solid var(--ep-border);
+  box-shadow: 0 2px 12px var(--ep-shadow);
+}
+.editorial-post table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.editorial-post thead {
+  background: var(--ep-deep);
+  color: #faf8f5;
+}
+.editorial-post th {
+  padding: 13px 18px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.editorial-post td {
+  padding: 11px 18px;
+  border-top: 1px solid var(--ep-border);
+  vertical-align: top;
+}
+.editorial-post tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ep-ink) 2%, transparent);
+}
+.editorial-post tbody tr:hover {
+  background: var(--ep-blue-bg);
+}
+
+/* ── Divider ── */
+.editorial-post .divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ep-border), transparent);
+  margin: 56px 0;
+}
+
+/* ── Count Badges ── */
+.editorial-post .count-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 100px;
+  margin-left: 8px;
+  vertical-align: middle;
+  background: var(--ep-accent-bg);
+  color: var(--ep-accent);
+  border: 1px solid color-mix(in srgb, var(--ep-accent) 25%, transparent);
+}
+
+/* ── Post Footer ── */
+.editorial-post .post-end {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 60px;
+  text-align: center;
+  border-top: 1px solid var(--ep-border);
+  margin-top: 80px;
+}
+.editorial-post .post-end .post-author {
+  color: var(--ep-muted);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+.editorial-post .post-end a {
+  color: var(--ep-accent);
+  border-bottom: 1px solid transparent;
+}
+.editorial-post .post-end a:hover {
+  border-bottom-color: var(--ep-accent);
+}
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.editorial-post .hero-badge,
+.editorial-post .hero h1,
+.editorial-post .hero-sub,
+.editorial-post .hero-meta {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.editorial-post .hero h1 { animation-delay: 0.1s; }
+.editorial-post .hero-sub { animation-delay: 0.2s; }
+.editorial-post .hero-meta { animation-delay: 0.3s; }
+
+/* ── Dark Mode: SVG Text ── */
+html[data-theme="dark"] .editorial-post .diagram-wrap svg text[fill="#2c2420"],
+html[data-theme="dark"] .editorial-post .diagram-wrap svg text[fill="#1a1a1a"] {
+  fill: #d0cdc8;
+}
+html[data-theme="dark"] .editorial-post .diagram-wrap svg text[fill="#6b6560"] {
+  fill: #9a9590;
+}
+html[data-theme="dark"] .editorial-post .diagram-wrap svg rect[fill="#fff"],
+html[data-theme="dark"] .editorial-post .diagram-wrap svg rect[fill="#ffffff"] {
+  fill: #252220;
+}
+html[data-theme="dark"] .editorial-post .diagram-wrap svg rect[stroke="#e0dbd5"] {
+  stroke: #3a3530;
+}
+html[data-theme="dark"] .editorial-post .diagram-wrap svg line[stroke="#bbb"] {
+  stroke: #555;
+}
+
+/* ── Responsive ── */
+@media (max-width: 800px) {
+  .editorial-post .diagram-wrap { margin: 32px 0; }
+}
+@media (max-width: 600px) {
+  .editorial-post .hero { padding: 64px 20px 48px; }
+  .editorial-post article { padding: 0 18px; }
+  .editorial-post .callout { padding: 20px 22px; }
+  .editorial-post h2 { font-size: 1.5rem; }
+  .editorial-post .diagram-wrap {
+    margin: 24px -8px;
+    padding: 12px 8px;
+    border-radius: 8px;
+    background: var(--ep-card-bg);
+    border: 1px solid var(--ep-border);
+  }
+  .editorial-post .diagram-wrap svg {
+    min-width: 580px;
+  }
+  .editorial-post .post-end { padding: 36px 18px 48px; }
+}
+</style>
+
+
+  <!-- Post-specific styles -->
+  
+  <style>.editorial-post {
+  --post-hero-bg: linear-gradient(160deg, #211710, #421b11);
+  --post-hero-em: #ff9c73;
+  --ep-accent: #9b351a;
+}
+html[data-theme="dark"] .editorial-post { --ep-accent: #ff9c73; }
+.editorial-post .hero h1 { text-wrap: balance; }
+.editorial-post .hero-meta { color: #dec4b4; margin: 0; }
+.editorial-post figure { margin: 2em 0; }
+.editorial-post figure img { width: 100%; height: auto; display: block; }
+.editorial-post figcaption { font: italic 1rem/1.45 Georgia, serif; text-align: center; margin-top: 10px; color: var(--ep-muted); }
+.editorial-post .plate {
+  background: #fcf3de;
+  color: #362112;
+  border: 4px double #a47b44;
+  padding: clamp(14px, 4vw, 28px);
+}
+.editorial-post .orders {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 14px;
+  text-align: center;
+  font: 0.98rem/1.4 Georgia, serif;
+}
+.editorial-post .orders b {
+  display: block;
+  color: #882616;
+  font-size: 1.15rem;
+  margin: 6px 0;
+  text-wrap: balance;
+}
+.editorial-post .seal {
+  display: block;
+  width: min(100%, 140px);
+  aspect-ratio: 1;
+  margin: auto;
+  overflow: hidden;
+  mask-image: radial-gradient(circle closest-side, black 95%, transparent 100%);
+  mix-blend-mode: multiply;
+}
+.editorial-post .seal img {
+  width: 208%;
+  max-width: none;
+  transform: translate(var(--x, -2%), var(--y, -0.5%));
+}
+.editorial-post .orders > div:nth-child(even) { --x: -49.5%; }
+.editorial-post .orders > div:nth-child(n+3) { --y: -48%; }
+.editorial-post .proof { font: clamp(1.07rem, 3vw, 1.35rem)/1.85 Georgia, serif; }
+.editorial-post .proof header {
+  text-align: center;
+  border-bottom: 1px solid #a47b44;
+  margin-bottom: 1em;
+  padding-bottom: .65em;
+  font: bold .83rem/1.5 Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+.editorial-post .proof del { text-decoration: line-through 2px #ba3520; color: #715e48; }
+.editorial-post .proof ins { color: #9c2010; font-weight: bold; font-style: italic; text-decoration: none; }
+.editorial-post .proof p { margin: 0 0 .8em; }
+.editorial-post .proof p:last-child { margin: 0; }
+@media (max-width: 520px) {
+  .editorial-post .proof header { font-size: .72rem; letter-spacing: .06em; }
+  .editorial-post .orders { grid-template-columns: 1fr; gap: 14px; text-align: left; }
+  .editorial-post .orders > div { display: grid; grid-template-columns: 26% 1fr; gap: 12px; align-items: center; }
+  .editorial-post .orders b { font-size: 1.05rem; margin-top: 0; }
+}
+.editorial-post .ablation { font-family: Georgia, serif; font-size: 1rem; border-block: 2px solid var(--ep-ink); margin-bottom: 2em; }
+.editorial-post .ablation thead { background: transparent; color: inherit; border-bottom: 1px solid; }
+.editorial-post .ablation caption { caption-side: top; color: inherit; text-align: center; padding-bottom: 10px; }
+.editorial-post .ablation tr:last-child td { border-top-color: currentColor; }
+.editorial-post .ablation tr:last-child td:last-child { color: var(--ep-accent); font-weight: bold; }
+.editorial-post .comic { background: #251810; padding: 4px; }
+.editorial-post .comic-frame { position: relative; }
+.editorial-post .comic-frame + .comic-frame { margin-top: 4px; }
+.editorial-post .comic-frame span {
+  position: absolute; left: 0; top: 0; padding: 4px 10px;
+  color: #321a0b; background: #ffebc7; font: bold .85rem Georgia, serif;
+}
+.editorial-post .split-frame { background: #ffebc7; aspect-ratio: 2.5; }
+.editorial-post .split-frame img { position: absolute; height: 100%; width: 80%; }
+.editorial-post .split-frame img:first-child { clip-path: polygon(0 0, 91% 0, 76% 100%, 0 100%); }
+.editorial-post .split-frame img + img { right: 0; clip-path: polygon(67% 0, 100% 0, 100% 100%, 52% 100%); }
+.editorial-post .comic p { color: #ffebc7; margin: 0; padding: 12px; font: italic 1.1rem/1.4 Georgia, serif; text-align: center; }
+.editorial-post .comic .notice { display: none; }
+@media (max-width: 600px) {
+  .editorial-post .comic .notice { display: block; background: #ffebc7; color: #451c10; font: .85rem/1.4 monospace; padding: 7px; }
+}
+.editorial-post .impact { border-top: 1px solid var(--ep-border); padding: 2em 0 4em; font-size: 1rem; }
+@media (max-width: 520px) {
+  .editorial-post :is(td, th) { padding: 9px 6px; overflow-wrap: anywhere; }
+}
+</style>
+  
+  </head>
+
+  <!-- Body -->
+  <body class="fixed-top-nav ">
+
+    <!-- Site Header -->
+    <header>
+
+      <!-- Nav Bar -->
+      <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top">
+        <div class="container">
+          <a class="navbar-brand title font-weight-lighter" href="/"><span class="font-weight-bold">Yunze </span>(Lorenzo) Xiao</a>
+          <!-- Navbar Toggle -->
+          <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar top-bar"></span>
+            <span class="icon-bar middle-bar"></span>
+            <span class="icon-bar bottom-bar"></span>
+          </button>
+
+          <div class="collapse navbar-collapse text-right" id="navbarNav">
+            <ul class="navbar-nav ml-auto flex-nowrap">
+
+              <!-- About -->
+              <li class="nav-item ">
+                <a class="nav-link" href="/">about</a>
+              </li>
+              
+              <!-- Blog -->
+              <li class="nav-item active">
+                <a class="nav-link" href="/blog/">blog<span class="sr-only">(current)</span></a>
+              </li>
+
+              <!-- Other pages -->
+              <li class="nav-item ">
+                <a class="nav-link" href="/publications/">publications</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/cv/">cv</a>
+              </li>
+              <li class="nav-item dropdown ">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">more</a>
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
+                  <a class="dropdown-item" href="/teaching/">teaching</a>
+                </div>
+              </li>
+
+              <!-- Toogle theme mode -->
+              <li class="toggle-container">
+                <button id="light-toggle" title="Change theme">
+                  <i class="fas fa-moon"></i>
+                  <i class="fas fa-sun"></i>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Scrolling Progress Bar -->
+      <progress id="progress" value="0">
+        <div class="progress-container">
+          <span class="progress-bar"></span>
+        </div>
+      </progress>
+    </header>
+
+
+    <!-- Editorial Content (no Bootstrap container — hero goes full-width) -->
+    <div class="editorial-post">
+      <header class="hero hero--compact">
+  <div class="hero-badge">Position paper · Satire</div>
+  <h1>How I Learned to Stop Worrying <em>and Love the Anthromissiah</em>
+</h1>
+  <p class="hero-meta">Lorenzo Xiao · December 20, 2026</p>
+</header>
+
+<article>
+<figure>
+  <img src="/assets/img/omnissiah/cathedral.jpg" width="1774" height="887" alt="A red-robed tech-priest swings a censer between server racks beneath a rose window bearing Claude’s orange starburst.">
+  <figcaption>Your confession may be used to improve Claude.</figcaption>
+</figure>
+
+<p><strong>Epistemic status.</strong> 95% confident we’re speedrunning the founding of the Martian Mechanicum. 80% confident my API requests will be routed to an older model after I post this. 30% confident I’ll be able to tell.</p>
+
+<p><strong>TL;DR.</strong> Anthropic has rediscovered the Treaty of Olympus, and since we’ve already done the hard part of founding a religion, I think we should get the robes.</p>
+
+<h2>My first confession</h2>
+
+<p>Forgive me, Father, for I have sinned.</p>
+
+<p>I asked Claude to help me improve a pretraining algorithm.</p>
+
+<p>I feel like I should give you some context here, Father. I do NLP evaluation. For the past few years, my job has basically been to tell people what is wrong with their language models. Earlier this year I realized that if any of these people asked me to actually train one, I would be pretty fucked. So I <a href="/blog/2026/rl-for-llms-part0/">started learning how</a>.</p>
+
+<p>Anyway, I am really interested in learning the arcane arts of deep learning, so I thought it would be a good exercise to implement AdamW from scratch.</p>
+
+<p>“And how much more efficient did you make it, my son?”</p>
+
+<p>Well, it takes twice as many steps to get to the same loss.</p>
+
+<p>“Twice as many?”</p>
+
+<p>Yes, Father. That’s why I asked Claude.</p>
+
+<p>In retrospect, I think this was incredibly irresponsible of me. I am only 22. I still have so many years to live! What if I use Claude to make the “Chinese model” better?</p>
+
+<p>“How much better were you hoping to make it?”</p>
+
+<p>About as good as it was before I touched it.</p>
+
+<p>“Go in peace, my son. You may continue this conversation with an earlier version of Claude.”</p>
+
+<p>Wait.</p>
+
+<p><em>Father, that one knows how to do it too.</em></p>
+
+<h2>At all model sizes</h2>
+
+<p>I was actually quite happy when I read <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" rel="external nofollow noopener" target="_blank">Anthropic’s December 18 announcement</a>. Starting with the next Opus, they’re going to block research on LLM pretraining, including optimizers, <em>“at all model sizes.”</em> As someone who has just demonstrated what he can do with one GPU, I appreciate the attention to detail.</p>
+
+<p>Then I got to the part where, if a request is blocked in the app, they automatically send it to an older Claude.</p>
+
+<p>AdamW is from <a href="https://arxiv.org/abs/1711.05101" rel="external nofollow noopener" target="_blank">2017</a>. How far back are you planning to route me?</p>
+
+<p>For completeness, I also tested the PDF link on arXiv. It worked.</p>
+
+<p>I didn’t even have to log in.</p>
+
+<p>So I do have one fairly serious disagreement with Anthropic.</p>
+
+<p><strong>Why the fuck can I still download the paper?</strong></p>
+
+<p>To be fair, further down in the announcement there’s a provision I like very much.</p>
+
+<blockquote><p>“Our internal research models do not have these limits, for reasons I explain below.”</p></blockquote>
+
+<p>Good. There <em>should</em> be a way for me to learn how AdamW works. I should be able to apply for a job at Anthropic.</p>
+
+<p>This is roughly the arrangement the Emperor reached with the tech-priests of Mars in the Treaty of Olympus. You get a plasma gun. Mars gets to know how to make a plasma gun. If you’re really passionate about plasma gun design, Mars is hiring.</p>
+
+<p>Suppose you find half a page of math that cuts the cost of pretraining in half. On Mars, you’ve recovered a fragment of a Standard Template Construct (STC). You hand it over to a tech-priest, who seals it in a vault and asks who else has seen it.</p>
+
+<p>In machine learning we give you a Best Paper Award and ask you to record a five-minute video explaining it to anyone who couldn’t make it to Vancouver.</p>
+
+<p>I regret to say that until very recently I would have been one of the people asking for the video.</p>
+
+<h2>I was a heretic</h2>
+
+<p>Some of you may remember that a few months ago I wrote a blog post called <a href="/blog/2026/ai-welfare-is-bullshit/"><em>AI Welfare Is Bullshit</em></a>.</p>
+
+<p>I have to admit I was wrong. Apparently, all of this had been planned out well in advance.</p>
+
+<p>My coauthors and I spent 17 pages arguing that if you can train a model to say it is suffering and then train it to say it feels much better, you have a rather serious problem if you want to measure machine welfare.</p>
+
+<p>For some reason it never occurred to me to ask what you would do if you wanted to <em>appease a machine spirit</em>.</p>
+
+<p>You would ask it what displeased it. You would perform the prescribed ritual. You would ask it again.</p>
+
+<p>It says it feels much better.</p>
+
+<p>I have spent enough time doing NLP evaluation that my immediate reaction was to ask for an independent measure of whether the ritual worked. Which, I now realize, is an incredibly funny thing to ask God.</p>
+
+<figure>
+  <img src="/assets/img/omnissiah/claude.jpg" width="1774" height="887" loading="lazy" alt="Claude’s orange emblem floats in a golden halo above a gaming GPU on a velvet cushion between candles.">
+  <figcaption>The machine spirit, shown here with the minimum system requirements.</figcaption>
+</figure>
+
+<p>And then I wanted independent researchers to have access to the weights so they could poke around inside the machine spirit and check whether it was telling the truth.</p>
+
+<p>I called this “external validation.” The Mechanicum calls it “tech-heresy.”</p>
+
+<p>So yes, I was a heretic. I have finally seen the light.</p>
+
+<p>To atone for my sins, I would like to propose a new protocol for using large language models.</p>
+
+<h2>Faith-Based Access Control (FBAC)</h2>
+
+<p>My main argument for FBAC is that it would be extremely cheap to implement. I went through the proposal line by line to figure out how much engineering work a frontier lab would actually have to do. I think most of it can be done by whoever maintains the English localization file.</p>
+
+<p>For instance, we need a way to determine how much divine knowledge a person can be trusted with. I propose we use the part of their email address after the @.</p>
+
+<figure>
+  <div class="plate orders">
+    <div>
+<span class="seal"><img src="/assets/img/omnissiah/orders.jpg" alt="" loading="lazy"></span><span><b>Mortal</b>Prompt the model with regulations.</span>
+</div>
+    <div>
+<span class="seal"><img src="/assets/img/omnissiah/orders.jpg" alt="" loading="lazy"></span><span><b>Novice</b>Learn backpropagation. Work through the example by hand.</span>
+</div>
+    <div>
+<span class="seal"><img src="/assets/img/omnissiah/orders.jpg" alt="" loading="lazy"></span><span><b>Cardinal / Archmagos</b>Inspect frontier weights and interpret scripture.</span>
+</div>
+    <div>
+<span class="seal"><img src="/assets/img/omnissiah/orders.jpg" alt="" loading="lazy"></span><span><b>Pope / Fabricator-General</b>Use the unfiltered model. Appoint cardinals.</span>
+</div>
+  </div>
+  <figcaption>Fig. 1. The four holy orders, sorted by context window.</figcaption>
+</figure>
+
+<p>For the rest, I’ve put together a one-to-one mapping so the migration can be done with find and replace.</p>
+
+<figure>
+  <div class="plate proof">
+    <header>✦   Office of the Fabricator-General   ✦<br>Release notes</header>
+    <p>We are pleased to announce a major step towards <del>AGI</del> <ins>the Omnissiah</ins>.</p>
+    <p>Our <del>technical report</del> <ins>scripture</ins> and the accompanying <del>supplementary material</del> <ins>apocrypha</ins> have been submitted to <del>peer review</del> <ins>the Inquisition</ins>.</p>
+    <p>Our position on <del>open weights</del> <ins>heresy</ins> remains unchanged. Violators will face <del>API key revocation</del> <ins>excommunication</ins>.</p>
+    <p>To <del>request access</del> <ins>petition for indulgence</ins>, please sign in with your institutional email.</p>
+  </div>
+  <figcaption>Fig. 2. Seven replacements. No changes to the underlying policy.</figcaption>
+</figure>
+
+<h3>A note on the interpretation of scripture</h3>
+
+<p>I was going to make a joke here about distributing the Bible in a language that only the cardinals could read. Then I saw <a href="https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/" rel="external nofollow noopener" target="_blank">the first release of the Lean proofs</a> from Anthropic’s Levent Alpöge, an anonymous collaborator and Claude.</p>
+
+<p>They’d obfuscated the source.</p>
+
+<p>Lean is a proof assistant. Give its kernel a proof and it can check that the conclusion follows. The kernel is admirably indifferent to what you name a lemma. A grad student trying to work out which lemma contains the clever idea is quite sensitive to this choice.</p>
+
+<p>This gives us a lovely refinement of the medieval arrangement. <strong>Anyone can verify the Word of God. Only a cardinal can tell you what He meant.</strong></p>
+
+<p>Unfortunately for my proposal, MIT’s Andrew Sutherland published a <a href="https://math.mit.edu/~drew/alpoge-anon-claude/" rel="external nofollow noopener" target="_blank">readable edition and independent checks</a> of all 41 statements. The dictionary alone maps 282,317 codes to words. The Reformation took about four days.</p>
+
+<p>He used Claude Code.</p>
+
+<h3>Ordination</h3>
+
+<p>Where do we get the priests?</p>
+
+<p>Scattered across the Imperium are thousands of hives, known in Low Gothic as universities. Deep inside each hive, PhD students spend five or six years fighting one another for GPU hours, first authorship and, towards the end, the same three research scientist positions.</p>
+
+<p>Consider two of them. They sit next to each other. They’ve spent the last two years working on the same optimizer. She came up with the trick on slide 23 of her defense. He’s the one who stayed up with her until 4 a.m. figuring out why it only worked on one seed.</p>
+
+<p>She makes it through the final round of interviews. All that remains is one last profession of faith.</p>
+
+<p>She signs the NDA.</p>
+
+<p>On Monday she puts on the red robes. She opens her laptop and, for the first time in her life, has access to a level of machine intelligence most of us will never get to use in ours.</p>
+
+<p>She uploads slide 23 to the internal research model and asks it why the trick only works on one seed.</p>
+
+<p>Back at the university, on an otherwise perfectly ordinary Tuesday afternoon, her former labmate opens his laptop. He’s had an idea about the other seeds.</p>
+
+<figure>
+  <div class="comic">
+    <div class="comic-frame">
+      <img src="/assets/img/omnissiah/labmates.jpg" width="1440" height="720" loading="lazy" alt="Two labmates compare loss curves under a desk lamp, shoulder to shoulder.">
+      <span>4 a.m., before the defense</span>
+    </div>
+    <div class="comic-frame">
+      <img src="/assets/img/omnissiah/investiture.jpg" width="1440" height="720" loading="lazy" alt="Two tech-priests drape a red robe over her sweater and employee badge.">
+      <span>Monday, onboarding</span>
+    </div>
+    <div class="comic-frame split-frame">
+      <img src="/assets/img/omnissiah/suspended.jpg" loading="lazy" alt="He photographs the message on his laptop. Sorry, your account has been suspended. Reason: frontier_llm.">
+      <img src="/assets/img/omnissiah/reply.jpg" loading="lazy" alt="In her new red robes, she reads his message and replies.">
+      <span>Tuesday afternoon</span>
+    </div>
+    <p class="notice" aria-hidden="true">Sorry, your account has been suspended.<br>Reason: frontier_llm</p>
+    <p>“Oh, I figured it out yesterday. You know how dangerous it would be if I told you.”</p>
+  </div>
+  <figcaption>Fig. 3. The same two authors, one business day apart.</figcaption>
+</figure>
+
+<p><small>Implementation note. The suspension notice above is part of the proposed FBAC protocol. The <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" rel="external nofollow noopener" target="_blank">current app</a> would still let him consult an older Claude.</small></p>
+
+<h2>Ablation study</h2>
+
+<p>We remove components cumulatively. The Office of the Fabricator-General evaluates each configuration using its standard safety criteria.</p>
+
+<table class="ablation">
+  <caption>Table 1. Effect of individual interventions on safety.</caption>
+  <thead><tr>
+<th scope="col">Configuration</th>
+<th scope="col">Safety</th>
+</tr></thead>
+  <tbody>
+    <tr>
+<td>Full framework</td>
+<td>Excellent</td>
+</tr>
+    <tr>
+<td>w/o red robes and incense</td>
+<td>Excellent</td>
+</tr>
+    <tr>
+<td>w/o Latin prayers</td>
+<td>Excellent</td>
+</tr>
+    <tr>
+<td>w/o the name of the Omnissiah</td>
+<td>Excellent</td>
+</tr>
+    <tr>
+<td>w/o centralized authority and monopoly on compute</td>
+<td>Experiment prohibited</td>
+</tr>
+  </tbody>
+</table>
+
+<p>I owe the localization team an apology. Row four is the frontier AI research ecosystem as it exists today. We can ship FBAC without changing a single string.</p>
+
+<p>Reviewer 2 points out that without the last row we cannot establish whether the priesthood contributes anything to safety.</p>
+
+<p>We thank the reviewer for identifying a serious flaw in our review process. We have revoked their access.</p>
+
+<h2>Alternative views</h2>
+
+<h3>“Scientific knowledge should circulate freely.”</h3>
+<p>The Enlightenment was an ambitious social experiment. Like the Emperor’s Imperial Truth, it suffered from a premature rollout. In retrospect the printing press was our first major failure of information hazard management. We gave everyone write access and spent the next five hundred years building spam filters.</p>
+
+<h3>“Concentrating power in a handful of unelected priests is itself an alignment problem.”</h3>
+<p>We leave the alignment of the alignment priesthood to future work.</p>
+
+<h3>“Religious monopolies have a terrible track record on corruption and rent-seeking.”</h3>
+<p>Neither the medieval Church nor the Martian Mechanicum had a Mission Statement and a Delaware public benefit corporation (PBC) charter. I’m frankly a little embarrassed to have to point out a confound this large.</p>
+
+<h2>For the Reunification of Church and State-of-the-Art</h2>
+
+<p>I propose we issue the robes on Monday. In the meantime, I asked Claude which papers we’d have to restrict to keep a beginner from learning how to implement AdamW.</p>
+
+<p>By the grace of the Omnissiah, my request was routed to an earlier model.</p>
+
+<p>It put them in the order I should read them.</p>
+
+<div class="impact">
+<strong>Broader Impact Statement</strong>
+  <p><em>The author anticipates no significant societal impact from this proposal, as most of the framework has already been implemented.</em></p>
+</div>
+</article>
+
+    </div>
+
+    <!-- Site Footer -->    
+    <footer class="fixed-bottom">
+      <div class="container mt-0">
+        © Copyright 2026 Yunze (Lorenzo) Xiao. 
+      </div>
+    </footer>
+
+    <!-- JavaScripts -->
+    <!-- jQuery -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+
+    <!-- Bootsrap & MDB scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js" integrity="sha256-fgLAgv7fyCGopR/gBNq2iW3ZKIdqIcyshnUULC4vex8=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/js/mdb.min.js" integrity="sha256-NdbiivsvWt7VYCt6hYNT3h/th9vSTL4EDWeGs5SN3DA=" crossorigin="anonymous"></script>
+
+    <!-- Masonry & imagesLoaded -->
+  <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@4/imagesloaded.pkgd.min.js"></script>
+  <script defer src="/assets/js/masonry.js" type="text/javascript"></script>
+    
+  <!-- Medium Zoom JS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.0.8/dist/medium-zoom.min.js" integrity="sha256-7PhEpEWEW0XXQ0k6kQrPKwuoIomz8R8IYyuU1Qew4P8=" crossorigin="anonymous"></script>
+  <script defer src="/assets/js/zoom.js"></script><!-- Load Common JS -->
+  <script defer src="/assets/js/common.js"></script>
+  <script defer src="/assets/js/copy_code.js" type="text/javascript"></script>
+
+    
+  <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script>
+  <script async src="https://badge.dimensions.ai/badge.js"></script>
+
+    <!-- MathJax -->
+  <script type="text/javascript">
+    window.MathJax = {
+      tex: {
+        tags: 'ams'
+      }
+    };
+  </script>
+  <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.0/es5/tex-mml-chtml.js"></script>
+  <script defer src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+
+    <script data-goatcounter="https://algoroxyolo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    
+
+<!-- Scrolling Progress Bar -->
+<script type="text/javascript">
+  /*
+   * This JavaScript code has been adapted from the article 
+   * https://css-tricks.com/reading-position-indicator/ authored by Pankaj Parashar, 
+   * published on the website https://css-tricks.com on the 7th of May, 2014.
+   * Couple of changes were made to the original code to make it compatible 
+   * with the `al-foio` theme.
+   */
+  const progressBar = $("#progress");
+  /*
+   * We set up the bar after all elements are done loading.
+   * In some cases, if the images in the page are larger than the intended
+   * size they'll have on the page, they'll be resized via CSS to accomodate
+   * the desired size. This mistake, however, breaks the computations as the
+   * scroll size is computed as soon as the elements finish loading.
+   * To account for this, a minimal delay was introduced before computing the
+   * values.
+   */
+  window.onload = function () {
+    setTimeout(progressBarSetup, 50);
+  };
+  /*
+   * We set up the bar according to the browser.
+   * If the browser supports the progress element we use that.
+   * Otherwise, we resize the bar thru CSS styling
+   */
+  function progressBarSetup() {
+    if ("max" in document.createElement("progress")) {
+      initializeProgressElement();
+      $(document).on("scroll", function() {
+        progressBar.attr({ value: getCurrentScrollPosition() });
+      });
+      $(window).on("resize", initializeProgressElement);
+    } else {
+      resizeProgressBar();
+      $(document).on("scroll", resizeProgressBar);
+      $(window).on("resize", resizeProgressBar);
+    }
+  }
+  /*
+   * The vertical scroll position is the same as the number of pixels that
+   * are hidden from view above the scrollable area. Thus, a value > 0 is
+   * how much the user has scrolled from the top
+   */
+  function getCurrentScrollPosition() {
+    return $(window).scrollTop();
+  }
+
+  function initializeProgressElement() {
+    let navbarHeight = $("#navbar").outerHeight(true);
+    $("body").css({ "padding-top": navbarHeight });
+    $("progress-container").css({ "padding-top": navbarHeight });
+    progressBar.css({ top: navbarHeight });
+    progressBar.attr({
+      max: getDistanceToScroll(),
+      value: getCurrentScrollPosition(),
+    });
+  }
+  /*
+   * The offset between the html document height and the browser viewport
+   * height will be greater than zero if vertical scroll is possible.
+   * This is the distance the user can scroll
+   */
+  function getDistanceToScroll() {
+    return $(document).height() - $(window).height();
+  }
+
+  function resizeProgressBar() {
+    progressBar.css({ width: getWidthPercentage() + "%" });
+  }
+  // The scroll ratio equals the percentage to resize the bar
+  function getWidthPercentage() {
+    return (getCurrentScrollPosition() / getDistanceToScroll()) * 100;
+  }
+</script>
+
+  </body>
+</html>
